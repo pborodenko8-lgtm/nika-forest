@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="night">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Лесная чайная · Наш зимний лес</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Comfortaa:wght@500;600;700&family=Rubik:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Comfortaa', 'Rubik', 'sans-serif'],
+            sans: ['Rubik', 'sans-serif'],
+            hand: ['Caveat', 'cursive'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Цветовые токены ночной и утренней тем зимнего леса */
+    :root,
+    [data-theme="night"] {
+      --bg-top: #0b141a;
+      --bg-mid: #102029;
+      --bg-bottom: #162b34;
+      --card-bg: rgba(18, 34, 43, 0.78);
+      --card-elevated: rgba(23, 43, 54, 0.92);
+      --paper-bg: rgba(25, 45, 56, 0.9);
+      --card-border: rgba(167, 207, 224, 0.16);
+      --text-main: #edf5f8;
+      --text-muted: #9eb7c4;
+      --accent: #eab676;
+      --accent-strong: #f2c48a;
+      --accent-ink: #131c21;
+      --accent-soft: rgba(234, 182, 118, 0.15);
+      --pill-bg: rgba(34, 53, 62, 0.72);
+      --pill-border: rgba(167, 207, 224, 0.22);
+      --anniversary-glow: rgba(246, 194, 112, 0.34);
+      --tree-1: #0c1920;
+      --tree-2: #081217;
+      --snow-color: rgba(236, 246, 252, 0.78);
+      --shadow: 0 18px 44px rgba(3, 9, 13, 0.45);
+      --wood-top: #4b2f1f;
+      --wood-edge: #2f1d13;
+    }
+
+    [data-theme="morning"] {
+      --bg-top: #dcebf2;
+      --bg-mid: #eaf3f7;
+      --bg-bottom: #f7efe4;
+      --card-bg: rgba(255, 252, 247, 0.84);
+      --card-elevated: rgba(255, 254, 250, 0.96);
+      --paper-bg: rgba(255, 253, 249, 0.99);
+      --card-border: rgba(45, 76, 92, 0.16);
+      --text-main: #1b2d36;
+      --text-muted: #55707d;
+      --accent: #c97b2b;
+      --accent-strong: #b4691e;
+      --accent-ink: #fffaf2;
+      --accent-soft: rgba(201, 123, 43, 0.14);
+      --pill-bg: rgba(232, 240, 245, 0.85);
+      --pill-border: rgba(45, 76, 92, 0.2);
+      --anniversary-glow: rgba(214, 136, 42, 0.28);
+      --tree-1: #b8d1de;
+      --tree-2: #9ab9ca;
+      --snow-color: rgba(255, 255, 255, 0.85);
+      --shadow: 0 16px 38px rgba(36, 65, 80, 0.12);
+      --wood-top: #9e7350;
+      --wood-edge: #6f4e34;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Rubik', sans-serif;
+      color: var(--text-main);
+      background: linear-gradient(175deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bottom) 100%);
+      transition: background 0.4s ease, color 0.3s ease;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Comfortaa', 'Rubik', sans-serif;
+    }
+
+    .font-hand {
+      font-family: 'Caveat', cursive;
+    }
+
+    .svg-icon {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.65;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Холст падающего снега */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .glass-panel {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+    }
+
+    .glass-elevated {
+      background: var(--card-elevated);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: var(--shadow);
+    }
+
+    .forest-spread {
+      position: relative;
+      border-radius: 30px;
+      border: 1.5px solid var(--accent);
+      background:
+        radial-gradient(circle at top right, var(--accent-soft), transparent 58%),
+        radial-gradient(circle at bottom left, var(--anniversary-glow), transparent 65%),
+        var(--card-elevated);
+      box-shadow: var(--shadow), 0 0 36px var(--anniversary-glow);
+      overflow: hidden;
+    }
+
+    .forest-spread::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0.78;
+    }
+
+    .forest-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .forest-note {
+      border-left: 2.5px solid var(--accent);
+      padding: 4px 0 4px 16px;
+      font-family: 'Caveat', cursive;
+      font-size: 1.7rem;
+      line-height: 1.28;
+      color: var(--accent);
+    }
+
+    /* Кнопки выбора основы, кружки, баночки и специй */
+    .choice-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 18px;
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      color: var(--text-main);
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .choice-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .choice-card.is-selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: 0 0 18px var(--anniversary-glow);
+    }
+
+    .swatch-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    .spice-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      color: var(--text-main);
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+    }
+
+    .spice-chip:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+    }
+
+    .spice-chip.is-selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 600;
+      box-shadow: 0 0 14px var(--anniversary-glow);
+    }
+
+    .spice-chip.is-limit-shake {
+      animation: chipShake 0.35s ease;
+    }
+
+    @keyframes chipShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    /* Анимация пара над кружкой */
+    @keyframes steamRise {
+      0% {
+        transform: translateY(10px) scaleX(1);
+        opacity: 0;
+      }
+      35% {
+        opacity: 0.65;
+      }
+      100% {
+        transform: translateY(-28px) scaleX(1.22);
+        opacity: 0;
+      }
+    }
+
+    .steam-wisp {
+      animation: steamRise 3.2s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+
+    .steam-wisp-2 {
+      animation-delay: 1s;
+    }
+
+    .steam-wisp-3 {
+      animation-delay: 2s;
+    }
+
+    /* Анимация пламени свечи */
+    @keyframes flameFlicker {
+      0%, 100% {
+        transform: scaleY(1) scaleX(1) rotate(-1deg);
+        opacity: 0.96;
+      }
+      25% {
+        transform: scaleY(1.07) scaleX(0.95) rotate(1.5deg);
+        opacity: 1;
+      }
+      50% {
+        transform: scaleY(0.96) scaleX(1.04) rotate(-1.8deg);
+        opacity: 0.9;
+      }
+      75% {
+        transform: scaleY(1.05) scaleX(0.97) rotate(1deg);
+        opacity: 0.98;
+      }
+    }
+
+    .candle-flame-group {
+      transform-origin: 140px 88px;
+      animation: flameFlicker 1.9s ease-in-out infinite;
+    }
+
+    @keyframes haloPulse {
+      0%, 100% {
+        opacity: 0.72;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 0.95;
+        transform: scale(1.06);
+      }
+    }
+
+    .candle-halo {
+      transform-origin: 140px 72px;
+      animation: haloPulse 2.6s ease-in-out infinite;
+    }
+
+    /* Сцена кружки */
+    .cup-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 270px;
+      border-radius: 26px;
+      background:
+        radial-gradient(circle at 50% 62%, var(--accent-soft), transparent 64%),
+        var(--card-elevated);
+      border: 1px solid var(--card-border);
+      overflow: hidden;
+    }
+
+    .cup-stage.is-brewing #cup-svg-wrap {
+      animation: cupBounce 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes cupBounce {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.07) rotate(-1.5deg); }
+      70% { transform: scale(0.98) rotate(1.5deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    /* Сцена свечи с тёплой подсветкой */
+    .candle-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 280px;
+      border-radius: 26px;
+      background: var(--card-elevated);
+      border: 1px solid var(--card-border);
+      overflow: hidden;
+      transition: background 0.45s ease, box-shadow 0.45s ease, border-color 0.45s ease;
+    }
+
+    .candle-stage.is-lit {
+      background:
+        radial-gradient(circle at 50% 34%, rgba(255, 198, 108, 0.28) 0%, rgba(234, 182, 118, 0.08) 46%, transparent 74%),
+        var(--card-elevated);
+      border-color: var(--accent);
+      box-shadow: inset 0 0 42px rgba(255, 188, 92, 0.14), 0 0 32px var(--anniversary-glow);
+    }
+
+    .sparkle-particle {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      pointer-events: none;
+      box-shadow: 0 0 10px var(--accent);
+      animation: sparkleBurst 0.9s ease-out forwards;
+    }
+
+    @keyframes sparkleBurst {
+      0% {
+        transform: translate(-50%, -50%) scale(0.5);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--dx), var(--dy)) scale(0.1);
+        opacity: 0;
+      }
+    }
+
+    /* Полочка сохранённых напитков и свечей */
+    .saved-drink-card {
+      position: relative;
+      border-radius: 22px;
+      background: var(--card-elevated);
+      border: 1px solid var(--card-border);
+      padding: 18px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+      transition: transform 0.22s ease, border-color 0.22s ease;
+    }
+
+    .saved-drink-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+    }
+
+    .trash-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .trash-btn:hover {
+      color: #f28b82;
+      background: rgba(242, 139, 130, 0.12);
+      border-color: rgba(242, 139, 130, 0.35);
+    }
+
+    /* Комбинированный столик на вечер */
+    .tabletop-stage {
+      position: relative;
+      border-radius: 26px;
+      padding: 28px 16px 0;
+      background:
+        radial-gradient(circle at 64% 38%, rgba(255, 200, 110, 0.22), transparent 58%),
+        var(--card-elevated);
+      border: 1px solid var(--card-border);
+      overflow: hidden;
+      transition: background 0.45s ease;
+    }
+
+    .tabletop-stage.candle-off {
+      background: var(--card-elevated);
+    }
+
+    .wood-plank {
+      height: 44px;
+      margin: -12px -16px 0;
+      background: linear-gradient(180deg, var(--wood-top) 0%, var(--wood-edge) 100%);
+      border-top: 2px solid rgba(255, 224, 180, 0.22);
+      box-shadow: inset 0 6px 14px rgba(0, 0, 0, 0.28);
+    }
+
+    .forest-silhouette {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 150px;
+      pointer-events: none;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body class="pb-36">
+  <!-- Анимированный снег -->
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- Верхняя навигационная панель -->
+  <header class="sticky top-0 z-40 px-4 pt-3">
+    <div class="glass-panel mx-auto flex max-w-6xl items-center justify-between rounded-full px-4 py-2.5 sm:px-6">
+      <a href="index.html" class="font-display flex items-center gap-2.5 text-base font-bold tracking-tight sm:text-lg" style="color: var(--text-main);">
+        <svg class="svg-icon h-6 w-6" style="color: var(--accent);" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3L6.5 11H10L5.5 17.5H18.5L14 11H17.5L12 3Z" />
+          <path d="M12 17.5V21" />
+        </svg>
+        <span>Наш лес</span>
+      </a>
+
+      <nav aria-label="Основная навигация" class="hidden md:block">
+        <ul class="flex items-center gap-1 text-sm font-medium lg:gap-1.5">
+          <li><a href="index.html" class="rounded-full px-3 py-2 transition hover:opacity-85" style="color: var(--text-muted);">Лес</a></li>
+          <li><a href="book.html" class="rounded-full px-3 py-2 transition hover:opacity-85" style="color: var(--text-muted);">Книга</a></li>
+          <li><a href="sleep.html" class="rounded-full px-3 py-2 transition hover:opacity-85" style="color: var(--text-muted);">Сон</a></li>
+          <li><a href="timeline.html" class="rounded-full px-3 py-2 transition hover:opacity-85" style="color: var(--text-muted);">Тропинка</a></li>
+          <li><a href="eyes.html" class="rounded-full px-3 py-2 transition hover:opacity-85" style="color: var(--text-muted);">Наши глаза</a></li>
+          <li><a href="tea.html" aria-current="page" class="rounded-full px-3 py-2 font-semibold" style="background: var(--accent-soft); color: var(--accent);">Чайная</a></li>
+          <li><a href="letters.html" class="rounded-full px-3 py-2 transition hover:opacity-85" style="color: var(--text-muted);">Почта</a></li>
+        </ul>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button
+          id="theme-toggle"
+          type="button"
+          class="glass-elevated flex h-10 w-10 items-center justify-center rounded-full transition hover:scale-105"
+          style="color: var(--accent);"
+          aria-label="Переключить тему ночь/утро"
+          title="Переключить тему"
+        ></button>
+
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          class="glass-elevated flex h-10 w-10 items-center justify-center rounded-full md:hidden"
+          style="color: var(--text-main);"
+          aria-expanded="false"
+          aria-controls="mobile-nav-drawer"
+          aria-label="Открыть меню"
+        >
+          <svg class="svg-icon h-5 w-5" viewBox="0 0 24 24">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Мобильное меню -->
+    <div id="mobile-nav-drawer" class="glass-elevated mx-auto mt-2 hidden max-w-6xl rounded-3xl p-3 md:hidden">
+      <ul class="flex flex-col gap-1 text-sm font-medium">
+        <li><a href="index.html" class="block rounded-2xl px-4 py-2.5" style="color: var(--text-muted);">Лес</a></li>
+        <li><a href="book.html" class="block rounded-2xl px-4 py-2.5" style="color: var(--text-muted);">Книга</a></li>
+        <li><a href="sleep.html" class="block rounded-2xl px-4 py-2.5" style="color: var(--text-muted);">Сон</a></li>
+        <li><a href="timeline.html" class="block rounded-2xl px-4 py-2.5" style="color: var(--text-muted);">Тропинка</a></li>
+        <li><a href="eyes.html" class="block rounded-2xl px-4 py-2.5" style="color: var(--text-muted);">Наши глаза</a></li>
+        <li><a href="tea.html" aria-current="page" class="block rounded-2xl px-4 py-2.5 font-semibold" style="background: var(--accent-soft); color: var(--accent);">Чайная</a></li>
+        <li><a href="letters.html" class="block rounded-2xl px-4 py-2.5" style="color: var(--text-muted);">Почта</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="relative z-10 mx-auto max-w-6xl px-4 pt-8 sm:px-6 sm:pt-10">
+    <!-- Заголовок -->
+    <section class="mb-9 text-center">
+      <p class="font-hand mb-1 text-2xl sm:text-3xl" style="color: var(--accent);">
+        горячая кружка, запах специй и мягкий свет свечи
+      </p>
+      <h1 class="text-2xl font-bold tracking-tight sm:text-4xl lg:text-[2.65rem]">
+        Лесная чайная
+      </h1>
+      <p class="mx-auto mt-3 max-w-2xl text-sm leading-relaxed sm:text-base" style="color: var(--text-muted);">
+        Собери свой вечерний напиток, зажги свечу с любимым ароматом и накрой маленький уютный столик в нашем зимнем лесу.
+      </p>
+    </section>
+
+    <!-- 1. Конструктор напитка -->
+    <section class="glass-panel mb-10 rounded-3xl p-5 sm:p-8" aria-label="Собери свой вечерний напиток">
+      <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <!-- Левая колонка: живой визуальный предпросмотр кружки -->
+        <div class="flex flex-col justify-between gap-4 lg:col-span-5">
+          <div id="cup-stage" class="cup-stage p-5">
+            <div id="cup-svg-wrap" class="w-full max-w-[290px]" aria-live="polite"></div>
+          </div>
+
+          <div class="rounded-2xl p-4" style="background: var(--card-elevated); border: 1px solid var(--card-border);">
+            <p class="text-xs font-semibold uppercase tracking-wider" style="color: var(--text-muted);">
+              Настроение напитка
+            </p>
+            <p id="cup-mood-label" class="font-hand mt-1 text-2xl leading-snug" style="color: var(--accent);">
+              Уютный вечер в тёплом свете
+            </p>
+            <div id="cup-mini-badges" class="mt-3 flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Правая колонка: пошаговый конструктор -->
+        <div class="space-y-6 lg:col-span-7">
+          <div>
+            <h2 class="text-lg font-bold sm:text-xl">1. Основа</h2>
+            <p class="mt-0.5 text-xs" style="color: var(--text-muted);">Выбери один из шести согревающих напитков</p>
+            <div id="base-selector" class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2"></div>
+          </div>
+
+          <div>
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 class="text-lg font-bold sm:text-xl">2. Специи и добавки</h2>
+              <span id="spice-counter" class="text-xs font-semibold" style="color: var(--accent);">Выбрано: 0 / 3</span>
+            </div>
+            <p id="spice-hint" class="mt-0.5 text-xs" style="color: var(--text-muted);">Можно добавить до 3 любимых оттенков вкуса</p>
+            <div id="spice-selector" class="mt-3 flex flex-wrap gap-2"></div>
+          </div>
+
+          <div>
+            <h2 class="text-lg font-bold sm:text-xl">3. Кружка</h2>
+            <p class="mt-0.5 text-xs" style="color: var(--text-muted);">Из чего будет особенно приятно пить сегодня</p>
+            <div id="mug-selector" class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <button
+              id="brew-btn"
+              type="button"
+              class="rounded-full px-7 py-3 text-sm font-semibold transition hover:scale-[1.03]"
+              style="background: var(--accent); color: var(--accent-ink); box-shadow: 0 0 22px var(--anniversary-glow);"
+            >
+              Заварить напиток
+            </button>
+
+            <button
+              id="random-btn"
+              type="button"
+              class="glass-elevated rounded-full px-6 py-3 text-sm font-semibold transition hover:scale-[1.02]"
+              style="color: var(--text-main); border-color: var(--accent);"
+            >
+              Случайный рецепт
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Карточка результата напитка -->
+    <section id="result-section" class="forest-spread mb-10 hidden p-6 sm:p-8" aria-label="Твой заваренный напиток">
+      <div class="flex flex-col justify-between gap-6 md:flex-row md:items-start">
+        <div class="space-y-3">
+          <span class="forest-badge">Свежезаваренный рецепт</span>
+          <h2 id="result-title" class="text-2xl font-bold sm:text-3xl"></h2>
+          <div id="result-badges" class="flex flex-wrap gap-2"></div>
+          <p id="result-wish" class="forest-note mt-4 max-w-2xl"></p>
+        </div>
+
+        <div class="flex shrink-0 flex-wrap items-center gap-3">
+          <button
+            id="save-recipe-btn"
+            type="button"
+            class="rounded-full px-6 py-2.5 text-sm font-semibold transition hover:scale-[1.03]"
+            style="background: var(--accent); color: var(--accent-ink);"
+          >
+            Сохранить на полочку
+          </button>
+          <span id="save-feedback" class="text-xs font-semibold" style="color: var(--accent);"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Полочка сохранённых напитков -->
+    <section class="glass-panel mb-12 rounded-3xl p-6 sm:p-8" aria-label="Полочка любимых напитков">
+      <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+        <div>
+          <span class="forest-badge">localStorage · твоя коллекция</span>
+          <h2 class="mt-2 text-xl font-bold sm:text-2xl">Полочка с кружками</h2>
+        </div>
+        <p id="shelf-count" class="font-hand text-2xl" style="color: var(--accent);">Сохранённых рецептов: 0</p>
+      </div>
+
+      <div id="saved-shelf-grid" class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+    </section>
+
+    <!-- 2. Свечная мастерская · Уютный столик -->
+    <section class="mb-7 text-center">
+      <p class="font-hand mb-1 text-2xl sm:text-3xl" style="color: var(--accent);">
+        тёплый воск, тихое пламя и любимые ароматы
+      </p>
+      <h2 class="text-2xl font-bold tracking-tight sm:text-3xl">
+        Свечная мастерская · Уютный столик
+      </h2>
+      <p class="mx-auto mt-2 max-w-2xl text-sm leading-relaxed" style="color: var(--text-muted);">
+        Выбери подсвечник, оттенок воска и до двух ароматов, чтобы зажечь свою свечу рядом с горячей кружкой.
+      </p>
+    </section>
+
+    <section class="glass-panel mb-10 rounded-3xl p-5 sm:p-8" aria-label="Свечная мастерская">
+      <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <!-- Левая колонка: живая свеча -->
+        <div class="flex flex-col justify-between gap-4 lg:col-span-5">
+          <div id="candle-stage" class="candle-stage is-lit p-5">
+            <div id="candle-svg-wrap" class="w-full max-w-[260px]" aria-live="polite"></div>
+          </div>
+
+          <div class="rounded-2xl p-4" style="background: var(--card-elevated); border: 1px solid var(--card-border);">
+            <p class="text-xs font-semibold uppercase tracking-wider" style="color: var(--text-muted);">
+              Название свечи
+            </p>
+            <h3 id="candle-poetic-title" class="mt-1 text-lg font-bold">Лесной вечер</h3>
+            <p id="candle-mood-note" class="font-hand mt-1 text-2xl leading-snug" style="color: var(--accent);">
+              Пахнет тихим кедром и сладкой ванилью у окна.
+            </p>
+            <div id="candle-mini-badges" class="mt-3 flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Правая колонка: выбор баночки, цвета воска и ароматов -->
+        <div class="space-y-6 lg:col-span-7">
+          <div>
+            <h3 class="text-lg font-bold sm:text-xl">1. Баночка / подсвечник</h3>
+            <p class="mt-0.5 text-xs" style="color: var(--text-muted);">Выбери форму, в которой будет гореть свеча</p>
+            <div id="vessel-selector" class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2"></div>
+          </div>
+
+          <div>
+            <h3 class="text-lg font-bold sm:text-xl">2. Цвет воска</h3>
+            <p class="mt-0.5 text-xs" style="color: var(--text-muted);">Нежный оттенок под настроение вечера</p>
+            <div id="wax-selector" class="mt-3 flex flex-wrap gap-2"></div>
+          </div>
+
+          <div>
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 class="text-lg font-bold sm:text-xl">3. Ароматы</h3>
+              <span id="scent-counter" class="text-xs font-semibold" style="color: var(--accent);">Выбрано: 0 / 2</span>
+            </div>
+            <p id="scent-hint" class="mt-0.5 text-xs" style="color: var(--text-muted);">Можно смешать до 2 нот</p>
+            <div id="scent-selector" class="mt-3 flex flex-wrap gap-2"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <button
+              id="toggle-flame-btn"
+              type="button"
+              class="rounded-full px-7 py-3 text-sm font-semibold transition hover:scale-[1.03]"
+              style="background: var(--accent); color: var(--accent-ink); box-shadow: 0 0 22px var(--anniversary-glow);"
+            >
+              Погасить свечу
+            </button>
+
+            <button
+              id="save-candle-btn"
+              type="button"
+              class="glass-elevated rounded-full px-6 py-3 text-sm font-semibold transition hover:scale-[1.02]"
+              style="color: var(--text-main); border-color: var(--accent);"
+            >
+              Сохранить свечу
+            </button>
+
+            <span id="candle-save-feedback" class="text-xs font-semibold" style="color: var(--accent);"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Полочка сохранённых свечей -->
+    <section class="glass-panel mb-12 rounded-3xl p-6 sm:p-8" aria-label="Полочка со свечами">
+      <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+        <div>
+          <span class="forest-badge">localStorage · свечная полка</span>
+          <h2 class="mt-2 text-xl font-bold sm:text-2xl">Мои свечи</h2>
+        </div>
+        <p id="candles-shelf-count" class="font-hand text-2xl" style="color: var(--accent);">Сохранённых свечей: 0</p>
+      </div>
+
+      <div id="saved-candles-grid" class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+    </section>
+
+    <!-- 3. Комбинированный столик на вечер -->
+    <section class="forest-spread p-6 sm:p-8" aria-label="Наш столик на вечер">
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="forest-badge">Романтичный вечер вдвоём</span>
+          <h2 class="mt-2 text-2xl font-bold sm:text-3xl">Наш столик на вечер</h2>
+        </div>
+        <span id="table-status-badge" class="forest-badge">Свеча зажжена</span>
+      </div>
+
+      <div id="tabletop-stage" class="tabletop-stage">
+        <div class="mx-auto flex max-w-xl items-end justify-center gap-4 px-2 sm:gap-10">
+          <div id="table-cup-slot" class="w-40 sm:w-52"></div>
+          <div id="table-candle-slot" class="w-36 sm:w-44"></div>
+        </div>
+        <div class="wood-plank" aria-hidden="true"></div>
+      </div>
+
+      <p id="table-combined-note" class="forest-note mt-6 max-w-3xl"></p>
+    </section>
+  </main>
+
+  <!-- Нижний силуэт зимнего леса -->
+  <svg class="forest-silhouette" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="var(--tree-1)" d="M0,220 L0,160 L35,120 L70,165 L110,95 L155,160 L205,110 L255,175 L310,130 L365,180 L430,105 L485,165 L540,125 L600,185 L665,115 L725,170 L790,100 L850,165 L915,120 L975,180 L1040,95 L1105,160 L1165,125 L1225,175 L1290,105 L1350,165 L1405,130 L1440,165 L1440,220 Z" />
+    <path fill="var(--tree-2)" d="M0,220 L0,190 L50,145 L100,195 L150,130 L210,190 L275,150 L335,200 L405,140 L470,195 L535,155 L610,205 L685,135 L750,195 L820,150 L890,200 L960,140 L1030,195 L1100,155 L1175,200 L1245,135 L1315,190 L1380,150 L1440,190 L1440,220 Z" />
+  </svg>
+
+  <script>
+    const THEME_STORAGE_KEY = 'winter-forest-theme';
+    const SHELF_STORAGE_KEY = 'winter-forest-tea-shelf';
+    const CANDLES_STORAGE_KEY = 'winter-forest-candles';
+    const MAX_SPICES = 3;
+    const MAX_SCENTS = 2;
+
+    const BASES = [
+      { id: 'bergamot', name: 'Чёрный чай с бергамотом', short: 'Бергамот', color: '#8f3f1d', surface: '#b65b2d', mood: 'Ясный и тёплый, как любимая книга у окна', poeticPrefix: 'Вечерний эрл грей' },
+      { id: 'herbal', name: 'Лесной травяной чай (ромашка и хвоя)', short: 'Ромашка и хвоя', color: '#4e6f46', surface: '#6c9160', mood: 'Спокойный, как тихая прогулка по хвойной тропинке', poeticPrefix: 'Лесной настой' },
+      { id: 'seabuckthorn', name: 'Облепиховый чай', short: 'Облепиха', color: '#d47c1f', surface: '#f09f3a', mood: 'Солнечный и яркий, даже когда за окном метель', poeticPrefix: 'Солнечная облепиха' },
+      { id: 'cocoa-milk', name: 'Густое какао на молоке', short: 'Какао на молоке', color: '#7a4b32', surface: '#9b6446', mood: 'Мягкий и объятый пледом, словно тёплое объятие', poeticPrefix: 'Какао у камина' },
+      { id: 'cocoa-dark', name: 'Какао с тёмным шоколадом', short: 'Тёмный шоколад', color: '#3f2217', surface: '#5a3324', mood: 'Глубокий и бархатный, для самых тихих ночных разговоров', poeticPrefix: 'Шоколадные сумерки' },
+      { id: 'mulled', name: 'Безалкогольный глинтвейн (вишня и пряности)', short: 'Вишнёвый глинтвейн', color: '#7d1f35', surface: '#a32f48', mood: 'Праздничный и душистый, как огонёк гирлянды на ели', poeticPrefix: 'Пряная вишня' }
+    ];
+
+    const SPICES = [
+      { id: 'cinnamon', name: 'Корица', emoji: '🪵', genitive: 'корицей' },
+      { id: 'orange', name: 'Апельсин', emoji: '🍊', genitive: 'апельсином' },
+      { id: 'mint', name: 'Мята', emoji: '🌿', genitive: 'мятой' },
+      { id: 'honey', name: 'Мёд', emoji: '🍯', genitive: 'мёдом' },
+      { id: 'vanilla', name: 'Ваниль', emoji: '🌼', genitive: 'ванилью' },
+      { id: 'anise', name: 'Бадьян', emoji: '⭐', genitive: 'бадьяном' },
+      { id: 'marshmallow', name: 'Зефирки', emoji: '☁️', genitive: 'зефирками' },
+      { id: 'cardamom', name: 'Кардамон', emoji: '🫘', genitive: 'кардамоном' },
+      { id: 'rosehip', name: 'Ягоды шиповника', emoji: '🫐', genitive: 'шиповником' }
+    ];
+
+    const MUGS = [
+      { id: 'ceramic', name: 'Уютная керамическая', short: 'Керамика' },
+      { id: 'glass', name: 'Прозрачный бокал', short: 'Стекло' },
+      { id: 'enamel', name: 'Походная эмалированная', short: 'Эмалированная' },
+      { id: 'clay', name: 'Глиняная пиала', short: 'Пиала' }
+    ];
+
+    const VESSELS = [
+      { id: 'amber-jar', name: 'Янтарная баночка', short: 'Янтарная баночка' },
+      { id: 'ceramic-holder', name: 'Керамический подсвечник', short: 'Керамика' },
+      { id: 'tall-glass', name: 'Высокий стакан', short: 'Высокий стакан' },
+      { id: 'wood-bowl', name: 'Деревянная плошка', short: 'Деревянная плошка' }
+    ];
+
+    const WAX_COLORS = [
+      { id: 'ivory', name: 'Слоновая кость', hex: '#f4ede1', shade: '#d8cdbc' },
+      { id: 'honey', name: 'Тёплый мёд', hex: '#e8b85a', shade: '#c48f31' },
+      { id: 'dusty-rose', name: 'Пыльная роза', hex: '#c88d94', shade: '#9e656c' },
+      { id: 'moss', name: 'Лесной мох', hex: '#5f8463', shade: '#3e5c42' },
+      { id: 'lavender-smoke', name: 'Лавандовый дым', hex: '#9b8fb0', shade: '#726686' }
+    ];
+
+    const SCENTS = [
+      { id: 'pine-cedar', name: 'Хвоя и кедр', emoji: '🌲', short: 'хвои и кедра' },
+      { id: 'vanilla-cinnamon', name: 'Ваниль и корица', emoji: '🪵', short: 'ванили и корицы' },
+      { id: 'lavender-rain', name: 'Лаванда и дождь', emoji: '🌧️', short: 'лаванды и дождя' },
+      { id: 'baked-apple', name: 'Печёное яблоко', emoji: '🍎', short: 'печёного яблока' },
+      { id: 'sandal-amber', name: 'Сандал и амбра', emoji: '✨', short: 'сандала и амбры' },
+      { id: 'fresh-cotton', name: 'Свежий хлопок', emoji: '☁️', short: 'свежего хлопка' },
+      { id: 'frost-mint', name: 'Морозная мята', emoji: '❄️', short: 'морозной мяты' },
+      { id: 'cocoa-tonka', name: 'Какао и бобы тонка', emoji: '🍫', short: 'какао и бобов тонка' }
+    ];
+
+    const COZY_WISHES = [
+      'Пусть этот глоток согреет пальцы и сделает вечер тише и добрее.',
+      'За окном может кружиться снег, а в твоей кружке — только мягкое тепло.',
+      'Не торопись: хороший напиток и хорошие мысли любят медленные минуты.',
+      'Пусть сегодня всё сложное растает так же быстро, как зефирка в какао.',
+      'Держи кружку обеими ладонями — пусть в сердце тоже станет теплее.',
+      'Идеальный напиток для того, чтобы завернуться в плед и выдохнуть.',
+      'Пусть запах пряностей напомнит, что уют всегда можно собрать своими руками.',
+      'Маленький ритуал тишины специально для тебя: глоток тепла и спокойный сон потом.'
+    ];
+
+    let state = {
+      baseId: 'cocoa-milk',
+      spiceIds: ['cinnamon', 'marshmallow'],
+      mugId: 'ceramic',
+    };
+
+    let candleState = {
+      vesselId: 'amber-jar',
+      waxId: 'honey',
+      scentIds: ['pine-cedar', 'vanilla-cinnamon'],
+      lit: true,
+    };
+
+    let lastWishIndex = -1;
+    let lastBrewedRecipe = null;
+    let savedShelf = [];
+    let savedCandles = [];
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function applyTheme(theme) {
+      try {
+        const normalized = theme === 'morning' ? 'morning' : 'night';
+        document.documentElement.setAttribute('data-theme', normalized);
+        localStorage.setItem(THEME_STORAGE_KEY, normalized);
+
+        const btn = document.getElementById('theme-toggle');
+        if (!btn) return;
+        if (normalized === 'night') {
+          btn.innerHTML = `<svg class="svg-icon h-5 w-5" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-6.3" />
+          </svg>`;
+        } else {
+          btn.innerHTML = `<svg class="svg-icon h-5 w-5" viewBox="0 0 24 24">
+            <path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8a8.5 8.5 0 1 0 11.4 11.4Z" />
+          </svg>`;
+        }
+      } catch (err) {
+        console.error('Ошибка применения темы:', err);
+      }
+    }
+
+    function initSnowCanvas() {
+      const canvas = document.getElementById('snow-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      let w = (canvas.width = window.innerWidth);
+      let h = (canvas.height = window.innerHeight);
+
+      const count = Math.min(70, Math.max(30, Math.floor((w * h) / 28000)));
+      const flakes = Array.from({ length: count }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 1.2 + Math.random() * 2.3,
+        vy: 0.45 + Math.random() * 0.8,
+        vx: -0.25 + Math.random() * 0.5,
+        drift: Math.random() * Math.PI * 2,
+      }));
+
+      window.addEventListener('resize', () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }, { passive: true });
+
+      function tick() {
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--snow-color').trim() || 'rgba(255,255,255,0.75)';
+        for (const f of flakes) {
+          f.drift += 0.012;
+          f.x += f.vx + Math.sin(f.drift) * 0.25;
+          f.y += f.vy;
+          if (f.y > h + 8) { f.y = -8; f.x = Math.random() * w; }
+          if (f.x > w + 8) f.x = -8;
+          if (f.x < -8) f.x = w + 8;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function initChromeControls() {
+      let savedTheme = 'night';
+      try {
+        savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'night';
+      } catch {
+        savedTheme = 'night';
+      }
+      applyTheme(savedTheme);
+
+      document.getElementById('theme-toggle')?.addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme') || 'night';
+        applyTheme(cur === 'night' ? 'morning' : 'night');
+      });
+
+      const mobileBtn = document.getElementById('mobile-menu-btn');
+      const mobileDrawer = document.getElementById('mobile-nav-drawer');
+      mobileBtn?.addEventListener('click', () => {
+        const expanded = mobileBtn.getAttribute('aria-expanded') === 'true';
+        mobileBtn.setAttribute('aria-expanded', String(!expanded));
+        mobileDrawer?.classList.toggle('hidden');
+      });
+
+      initSnowCanvas();
+    }
+
+    function getBase(id) { return BASES.find((b) => b.id === id) || BASES[0]; }
+    function getMug(id) { return MUGS.find((m) => m.id === id) || MUGS[0]; }
+    function getSpice(id) { return SPICES.find((s) => s.id === id); }
+    function getVessel(id) { return VESSELS.find((v) => v.id === id) || VESSELS[0]; }
+    function getWax(id) { return WAX_COLORS.find((w) => w.id === id) || WAX_COLORS[0]; }
+    function getScent(id) { return SCENTS.find((s) => s.id === id); }
+
+    function buildToppingsSvg(spiceIds) {
+      const layers = [];
+      if (spiceIds.includes('orange')) {
+        layers.push(`<g transform="translate(106,102) rotate(-18)"><ellipse cx="0" cy="0" rx="18" ry="11" fill="#f7a436" stroke="#fff3d6" stroke-width="2" /><ellipse cx="0" cy="0" rx="13" ry="7.5" fill="#ffd27d" /><path d="M-12,0 L12,0 M0,-7 L0,7 M-8,-5 L8,5 M-8,5 L8,-5" stroke="#f28c1f" stroke-width="1.4" /></g>`);
+      }
+      if (spiceIds.includes('cinnamon')) {
+        layers.push(`<g transform="translate(168,94) rotate(28)"><rect x="-5" y="-32" width="10" height="44" rx="4" fill="#8b4e27" stroke="#5d3216" stroke-width="1.4" /><ellipse cx="0" cy="-31" rx="5" ry="2.2" fill="#b77748" /></g>`);
+      }
+      if (spiceIds.includes('marshmallow')) {
+        layers.push(`<g><rect x="112" y="92" width="16" height="12" rx="4" fill="#fffaf5" stroke="#e4d6c7" stroke-width="1.2" transform="rotate(-12 120 98)" /><rect x="131" y="96" width="15" height="11" rx="4" fill="#fff4eb" stroke="#e4d6c7" stroke-width="1.2" transform="rotate(8 138 101)" /><rect x="148" y="90" width="14" height="11" rx="4" fill="#fffaf5" stroke="#e4d6c7" stroke-width="1.2" transform="rotate(-6 155 95)" /></g>`);
+      }
+      if (spiceIds.includes('mint')) {
+        layers.push(`<g transform="translate(132,102)"><path d="M0,0 C-10,-14 -24,-8 -18,4 C-10,12 0,0 0,0 Z" fill="#5da66b" stroke="#31613b" stroke-width="1.2" /><path d="M0,0 C8,-16 22,-10 18,2 C10,10 0,0 0,0 Z" fill="#77bf83" stroke="#31613b" stroke-width="1.2" /></g>`);
+      }
+      if (spiceIds.includes('anise')) {
+        layers.push(`<g transform="translate(154,104) scale(0.95)"><path d="M0,-10 L3,-3 L10,-3 L4,2 L6,9 L0,5 L-6,9 L-4,2 L-10,-3 L-3,-3 Z" fill="#7a3e1c" stroke="#47210d" stroke-width="1.2" /><circle cx="0" cy="0" r="2.2" fill="#d99a5b" /></g>`);
+      }
+      if (spiceIds.includes('honey')) {
+        layers.push(`<g transform="translate(126,105)"><ellipse cx="0" cy="0" rx="11" ry="5" fill="#f7be42" opacity="0.92" /><ellipse cx="-2" cy="-1.5" rx="4" ry="1.8" fill="#ffe49e" /></g>`);
+      }
+      if (spiceIds.includes('rosehip')) {
+        layers.push(`<g><circle cx="116" cy="107" r="5" fill="#c73642" stroke="#7d1921" stroke-width="1" /><circle cx="127" cy="109" r="4.5" fill="#d94652" stroke="#7d1921" stroke-width="1" /><circle cx="144" cy="108" r="4.5" fill="#b82c38" stroke="#7d1921" stroke-width="1" /></g>`);
+      }
+      if (spiceIds.includes('vanilla')) {
+        layers.push(`<g opacity="0.9"><circle cx="124" cy="99" r="1.8" fill="#f9e6b8" /><circle cx="139" cy="104" r="1.6" fill="#fff1cc" /><circle cx="151" cy="100" r="1.8" fill="#f9e6b8" /><circle cx="160" cy="105" r="1.5" fill="#fff1cc" /></g>`);
+      }
+      if (spiceIds.includes('cardamom')) {
+        layers.push(`<g transform="translate(142,102) rotate(-32)"><ellipse cx="0" cy="0" rx="6" ry="3.6" fill="#9fb578" stroke="#5d703f" stroke-width="1.1" /><path d="M-4,0 L4,0" stroke="#5d703f" stroke-width="0.9" /></g>`);
+      }
+      return layers.join('');
+    }
+
+    function buildCupSvgString() {
+      const base = getBase(state.baseId);
+      const mug = getMug(state.mugId);
+      const toppings = buildToppingsSvg(state.spiceIds);
+      let cupBodySvg = '';
+
+      if (mug.id === 'ceramic') {
+        cupBodySvg = `
+          <path d="M196,120 C226,118 228,176 192,178" fill="none" stroke="#f0e5d7" stroke-width="14" stroke-linecap="round" />
+          <path d="M78,104 L202,104 L192,188 C190,202 178,210 140,210 C102,210 90,202 88,188 Z" fill="#f0e5d7" stroke="#c8b8a4" stroke-width="2.5" />
+          <ellipse cx="140" cy="104" rx="62" ry="15" fill="#d9c9b4" stroke="#b5a38d" stroke-width="2" />
+          <ellipse cx="140" cy="104" rx="55" ry="11.5" fill="${base.surface}" />
+          ${toppings}
+          <path d="M96,142 Q140,152 184,142" fill="none" stroke="#d59c5b" stroke-width="3" opacity="0.55" />
+        `;
+      } else if (mug.id === 'glass') {
+        cupBodySvg = `
+          <path d="M194,122 C220,122 220,174 188,176" fill="none" stroke="rgba(225,242,250,0.6)" stroke-width="11" stroke-linecap="round" />
+          <path d="M84,104 L196,104 L186,192 C184,204 172,210 140,210 C108,210 96,204 94,192 Z" fill="${base.color}" opacity="0.88" stroke="rgba(225,242,250,0.75)" stroke-width="3" />
+          <path d="M94,118 L104,196 L118,196 L110,118 Z" fill="rgba(255,255,255,0.22)" />
+          <ellipse cx="140" cy="104" rx="56" ry="13" fill="${base.surface}" stroke="rgba(235,248,255,0.8)" stroke-width="2" />
+          ${toppings}
+        `;
+      } else if (mug.id === 'enamel') {
+        cupBodySvg = `
+          <path d="M196,122 C226,120 226,176 194,178" fill="none" stroke="#e2ece9" stroke-width="13" stroke-linecap="round" />
+          <path d="M196,122 C226,120 226,176 194,178" fill="none" stroke="#2f4d57" stroke-width="4" stroke-linecap="round" opacity="0.65" />
+          <path d="M78,104 L202,104 L196,190 C195,202 182,210 140,210 C98,210 85,202 84,190 Z" fill="#e2ece9" stroke="#9fb3b0" stroke-width="2" />
+          <ellipse cx="140" cy="104" rx="62" ry="14" fill="#2f4d57" />
+          <ellipse cx="140" cy="104" rx="55" ry="11" fill="${base.surface}" />
+          ${toppings}
+          <path d="M140,142 L127,164 L135,164 L123,182 L157,182 L145,164 L153,164 Z" fill="#2f4d57" opacity="0.72" />
+        `;
+      } else {
+        cupBodySvg = `
+          <path d="M68,118 C68,186 96,210 140,210 C184,210 212,186 212,118 Z" fill="#9e6d4d" stroke="#6c452d" stroke-width="2.5" />
+          <ellipse cx="140" cy="118" rx="72" ry="17" fill="#7d5236" stroke="#5c3923" stroke-width="2" />
+          <ellipse cx="140" cy="118" rx="64" ry="13" fill="${base.surface}" />
+          ${toppings}
+          <path d="M84,160 Q140,174 196,160" fill="none" stroke="#d9b28a" stroke-width="2.5" opacity="0.55" />
+        `;
+      }
+
+      return `
+        <svg viewBox="0 0 280 232" class="h-auto w-full drop-shadow-xl" aria-label="${escapeHtml(base.name)} в ${escapeHtml(mug.name)}">
+          <g fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round" opacity="0.55">
+            <path class="steam-wisp" d="M114,82 C106,66 122,52 114,34" />
+            <path class="steam-wisp steam-wisp-2" d="M140,78 C132,60 148,46 140,26" />
+            <path class="steam-wisp steam-wisp-3" d="M166,82 C158,66 174,52 166,34" />
+          </g>
+          <ellipse cx="140" cy="212" rx="78" ry="11" fill="rgba(0,0,0,0.28)" />
+          ${cupBodySvg}
+        </svg>
+      `;
+    }
+
+    function buildCandleSvgString() {
+      const vessel = getVessel(candleState.vesselId);
+      const wax = getWax(candleState.waxId);
+      const isLit = candleState.lit;
+
+      let vesselSvg = '';
+      let wickY = 104;
+
+      if (vessel.id === 'amber-jar') {
+        wickY = 106;
+        vesselSvg = `
+          <rect x="88" y="102" width="104" height="104" rx="18" fill="${wax.hex}" stroke="rgba(130,72,22,0.75)" stroke-width="3" />
+          <rect x="88" y="102" width="104" height="104" rx="18" fill="rgba(196,112,32,0.34)" />
+          <ellipse cx="140" cy="108" rx="48" ry="10" fill="${wax.hex}" stroke="${wax.shade}" stroke-width="2" />
+          <rect x="108" y="142" width="64" height="34" rx="6" fill="rgba(255,248,236,0.88)" />
+          <path d="M120,156 L160,156 M126,164 L154,164" stroke="#7a5638" stroke-width="2" stroke-linecap="round" opacity="0.6" />
+        `;
+      } else if (vessel.id === 'ceramic-holder') {
+        wickY = 102;
+        vesselSvg = `
+          <ellipse cx="140" cy="202" rx="62" ry="10" fill="#cfc3b4" stroke="#a69887" stroke-width="2" />
+          <path d="M98,108 L182,108 L188,196 L92,196 Z" fill="#efe6d8" stroke="#c3b4a0" stroke-width="2.5" />
+          <ellipse cx="140" cy="108" rx="42" ry="10" fill="${wax.hex}" stroke="${wax.shade}" stroke-width="2" />
+          <path d="M108,118 Q112,138 118,120 Q124,132 130,118" fill="${wax.hex}" opacity="0.9" />
+        `;
+      } else if (vessel.id === 'tall-glass') {
+        wickY = 92;
+        vesselSvg = `
+          <path d="M96,92 L184,92 L176,204 C174,210 164,212 140,212 C116,212 106,210 104,204 Z" fill="${wax.hex}" stroke="rgba(235,248,255,0.72)" stroke-width="3" />
+          <path d="M106,102 L114,202 L126,202 L120,102 Z" fill="rgba(255,255,255,0.22)" />
+          <ellipse cx="140" cy="96" rx="42" ry="9" fill="${wax.hex}" stroke="${wax.shade}" stroke-width="2" />
+        `;
+      } else {
+        wickY = 128;
+        vesselSvg = `
+          <path d="M62,140 C62,194 94,210 140,210 C186,210 218,194 218,140 Z" fill="#7c5234" stroke="#53341f" stroke-width="3" />
+          <ellipse cx="140" cy="140" rx="78" ry="16" fill="#633f26" stroke="#472b19" stroke-width="2" />
+          <ellipse cx="140" cy="140" rx="68" ry="12" fill="${wax.hex}" stroke="${wax.shade}" stroke-width="2" />
+        `;
+      }
+
+      const flameSvg = isLit
+        ? `
+          <g class="candle-halo">
+            <circle cx="140" cy="${wickY - 22}" r="48" fill="rgba(255, 198, 96, 0.28)" />
+            <circle cx="140" cy="${wickY - 22}" r="28" fill="rgba(255, 224, 140, 0.36)" />
+          </g>
+          <g class="candle-flame-group" style="transform-origin: 140px ${wickY - 6}px;">
+            <path d="M140,${wickY - 40} C151,${wickY - 22} 152,${wickY - 8} 140,${wickY - 6} C128,${wickY - 8} 129,${wickY - 22} 140,${wickY - 40} Z" fill="#ff9e2c" />
+            <path d="M140,${wickY - 30} C146,${wickY - 19} 146,${wickY - 10} 140,${wickY - 8} C134,${wickY - 10} 134,${wickY - 19} 140,${wickY - 30} Z" fill="#fff099" />
+          </g>
+        `
+        : `
+          <path d="M140,${wickY - 10} C136,${wickY - 24} 146,${wickY - 32} 140,${wickY - 44}" fill="none" stroke="rgba(200,218,228,0.45)" stroke-width="2.5" stroke-linecap="round" />
+        `;
+
+      return `
+        <svg viewBox="0 0 280 232" class="h-auto w-full drop-shadow-xl" aria-label="${escapeHtml(vessel.name)}">
+          <ellipse cx="140" cy="212" rx="74" ry="10" fill="rgba(0,0,0,0.28)" />
+          ${vesselSvg}
+          <line x1="140" y1="${wickY}" x2="140" y2="${wickY - 10}" stroke="#2b1e16" stroke-width="3.5" stroke-linecap="round" />
+          ${flameSvg}
+        </svg>
+      `;
+    }
+
+    function getCandleMeta() {
+      const wax = getWax(candleState.waxId);
+      const vessel = getVessel(candleState.vesselId);
+      const scentObjs = candleState.scentIds.map((id) => getScent(id)).filter(Boolean);
+      let title = 'Тихий воск';
+      let note = 'Мягкий свет и спокойствие зимнего вечера.';
+
+      if (scentObjs.length === 1) {
+        title = `«${scentObjs[0].name}»`;
+        note = `Нежная свеча с нотой ${scentObjs[0].short} в ${vessel.short.toLowerCase()}.`;
+      } else if (scentObjs.length >= 2) {
+        title = `«${scentObjs[0].name} · ${scentObjs[1].name}»`;
+        note = `Тёплое сочетание ${scentObjs[0].short} и ${scentObjs[1].short} — уютно и по-домашнему.`;
+      }
+      return { wax, vessel, scentObjs, title, note };
+    }
+
+    function renderCupPreview() {
+      const wrap = document.getElementById('cup-svg-wrap');
+      const moodEl = document.getElementById('cup-mood-label');
+      const badgesEl = document.getElementById('cup-mini-badges');
+      const base = getBase(state.baseId);
+      const mug = getMug(state.mugId);
+
+      if (wrap) wrap.innerHTML = buildCupSvgString();
+      if (moodEl) moodEl.textContent = base.mood;
+      if (badgesEl) {
+        const spiceChips = state.spiceIds.map((id) => getSpice(id)).filter(Boolean)
+          .map((s) => `<span class="forest-badge">${escapeHtml(s.emoji)} ${escapeHtml(s.name)}</span>`).join('');
+        badgesEl.innerHTML = `<span class="forest-badge">${escapeHtml(base.short)}</span><span class="forest-badge">${escapeHtml(mug.short)}</span>${spiceChips}`;
+      }
+      renderTablePreview();
+    }
+
+    function renderCandlePreview() {
+      const stage = document.getElementById('candle-stage');
+      const wrap = document.getElementById('candle-svg-wrap');
+      const titleEl = document.getElementById('candle-poetic-title');
+      const noteEl = document.getElementById('candle-mood-note');
+      const badgesEl = document.getElementById('candle-mini-badges');
+      const toggleBtn = document.getElementById('toggle-flame-btn');
+
+      const { wax, vessel, scentObjs, title, note } = getCandleMeta();
+
+      if (stage) stage.classList.toggle('is-lit', candleState.lit);
+      if (wrap) wrap.innerHTML = buildCandleSvgString();
+      if (titleEl) titleEl.textContent = title;
+      if (noteEl) noteEl.textContent = candleState.lit ? note : `${note} (сейчас погашена)`;
+      if (toggleBtn) toggleBtn.textContent = candleState.lit ? 'Погасить свечу' : 'Зажечь свечу';
+
+      if (badgesEl) {
+        const scentBadges = scentObjs.map((s) => `<span class="forest-badge">${escapeHtml(s.emoji)} ${escapeHtml(s.name)}</span>`).join('');
+        badgesEl.innerHTML = `
+          <span class="forest-badge">${escapeHtml(vessel.short)}</span>
+          <span class="forest-badge">${escapeHtml(wax.name)}</span>
+          ${scentBadges}
+        `;
+      }
+      renderTablePreview();
+    }
+
+    function renderTablePreview() {
+      const cupSlot = document.getElementById('table-cup-slot');
+      const candleSlot = document.getElementById('table-candle-slot');
+      const stage = document.getElementById('tabletop-stage');
+      const statusBadge = document.getElementById('table-status-badge');
+      const noteEl = document.getElementById('table-combined-note');
+
+      if (cupSlot) cupSlot.innerHTML = buildCupSvgString();
+      if (candleSlot) candleSlot.innerHTML = buildCandleSvgString();
+      if (stage) stage.classList.toggle('candle-off', !candleState.lit);
+      if (statusBadge) statusBadge.textContent = candleState.lit ? 'Свеча зажжена' : 'Свеча погашена';
+
+      if (noteEl) {
+        const base = getBase(state.baseId);
+        const { scentObjs } = getCandleMeta();
+        const aromaText = scentObjs.length
+          ? `а рядом ${candleState.lit ? 'мягко горит' : 'ждёт своего часа'} свеча с ароматом ${scentObjs.map((s) => s.short).join(' и ')}`
+          : `а рядом ${candleState.lit ? 'тихо мерцает' : 'стоит'} наша свеча`;
+        noteEl.textContent = `На столике стынет тёплый «${base.short.toLowerCase()}», ${aromaText}. Идеальный вечер вдвоём.`;
+      }
+    }
+
+    function renderSelectors() {
+      const baseWrap = document.getElementById('base-selector');
+      const spiceWrap = document.getElementById('spice-selector');
+      const mugWrap = document.getElementById('mug-selector');
+      const counterEl = document.getElementById('spice-counter');
+
+      if (baseWrap) {
+        baseWrap.innerHTML = BASES.map((b) => `
+          <button type="button" data-base-id="${escapeHtml(b.id)}" class="choice-card ${state.baseId === b.id ? 'is-selected' : ''}">
+            <span class="swatch-dot" style="background: ${escapeHtml(b.color)};"></span>
+            <span class="text-xs font-medium leading-snug sm:text-sm">${escapeHtml(b.name)}</span>
+          </button>
+        `).join('');
+        baseWrap.querySelectorAll('[data-base-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.baseId = btn.dataset.baseId;
+            renderSelectors();
+            renderCupPreview();
+          });
+        });
+      }
+
+      if (spiceWrap) {
+        spiceWrap.innerHTML = SPICES.map((s) => `
+          <button type="button" data-spice-id="${escapeHtml(s.id)}" class="spice-chip ${state.spiceIds.includes(s.id) ? 'is-selected' : ''}">
+            <span>${escapeHtml(s.emoji)}</span>
+            <span>${escapeHtml(s.name)}</span>
+          </button>
+        `).join('');
+        spiceWrap.querySelectorAll('[data-spice-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.spiceId;
+            const hint = document.getElementById('spice-hint');
+            if (state.spiceIds.includes(id)) {
+              state.spiceIds = state.spiceIds.filter((item) => item !== id);
+              if (hint) hint.textContent = 'Можно добавить до 3 любимых оттенков вкуса';
+            } else if (state.spiceIds.length < MAX_SPICES) {
+              state.spiceIds.push(id);
+              if (hint) hint.textContent = 'Можно добавить до 3 любимых оттенков вкуса';
+            } else {
+              btn.classList.remove('is-limit-shake');
+              void btn.offsetWidth;
+              btn.classList.add('is-limit-shake');
+              if (hint) hint.textContent = 'Максимум 3 добавки — сними одну, чтобы выбрать другую.';
+              return;
+            }
+            renderSelectors();
+            renderCupPreview();
+          });
+        });
+      }
+
+      if (counterEl) counterEl.textContent = `Выбрано: ${state.spiceIds.length} / ${MAX_SPICES}`;
+
+      if (mugWrap) {
+        mugWrap.innerHTML = MUGS.map((m) => `
+          <button type="button" data-mug-id="${escapeHtml(m.id)}" class="choice-card ${state.mugId === m.id ? 'is-selected' : ''}">
+            <span class="text-xs font-medium sm:text-sm">${escapeHtml(m.name)}</span>
+          </button>
+        `).join('');
+        mugWrap.querySelectorAll('[data-mug-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.mugId = btn.dataset.mugId;
+            renderSelectors();
+            renderCupPreview();
+          });
+        });
+      }
+    }
+
+    function renderCandleSelectors() {
+      const vesselWrap = document.getElementById('vessel-selector');
+      const waxWrap = document.getElementById('wax-selector');
+      const scentWrap = document.getElementById('scent-selector');
+      const counterEl = document.getElementById('scent-counter');
+
+      if (vesselWrap) {
+        vesselWrap.innerHTML = VESSELS.map((v) => `
+          <button type="button" data-vessel-id="${escapeHtml(v.id)}" class="choice-card ${candleState.vesselId === v.id ? 'is-selected' : ''}">
+            <span class="text-xs font-medium sm:text-sm">${escapeHtml(v.name)}</span>
+          </button>
+        `).join('');
+        vesselWrap.querySelectorAll('[data-vessel-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            candleState.vesselId = btn.dataset.vesselId;
+            renderCandleSelectors();
+            renderCandlePreview();
+          });
+        });
+      }
+
+      if (waxWrap) {
+        waxWrap.innerHTML = WAX_COLORS.map((w) => `
+          <button type="button" data-wax-id="${escapeHtml(w.id)}" class="spice-chip ${candleState.waxId === w.id ? 'is-selected' : ''}">
+            <span class="swatch-dot" style="background: ${escapeHtml(w.hex)};"></span>
+            <span>${escapeHtml(w.name)}</span>
+          </button>
+        `).join('');
+        waxWrap.querySelectorAll('[data-wax-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            candleState.waxId = btn.dataset.waxId;
+            renderCandleSelectors();
+            renderCandlePreview();
+          });
+        });
+      }
+
+      if (scentWrap) {
+        scentWrap.innerHTML = SCENTS.map((s) => `
+          <button type="button" data-scent-id="${escapeHtml(s.id)}" class="spice-chip ${candleState.scentIds.includes(s.id) ? 'is-selected' : ''}">
+            <span>${escapeHtml(s.emoji)}</span>
+            <span>${escapeHtml(s.name)}</span>
+          </button>
+        `).join('');
+        scentWrap.querySelectorAll('[data-scent-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.scentId;
+            const hint = document.getElementById('scent-hint');
+            if (candleState.scentIds.includes(id)) {
+              candleState.scentIds = candleState.scentIds.filter((item) => item !== id);
+              if (hint) hint.textContent = 'Можно смешать до 2 нот';
+            } else if (candleState.scentIds.length < MAX_SCENTS) {
+              candleState.scentIds.push(id);
+              if (hint) hint.textContent = 'Можно смешать до 2 нот';
+            } else {
+              btn.classList.remove('is-limit-shake');
+              void btn.offsetWidth;
+              btn.classList.add('is-limit-shake');
+              if (hint) hint.textContent = 'Максимум 2 аромата — сними один, чтобы выбрать другой.';
+              return;
+            }
+            renderCandleSelectors();
+            renderCandlePreview();
+          });
+        });
+      }
+
+      if (counterEl) counterEl.textContent = `Выбрано: ${candleState.scentIds.length} / ${MAX_SCENTS}`;
+    }
+
+    function pickNonRepeatingWish() {
+      let idx = Math.floor(Math.random() * COZY_WISHES.length);
+      if (COZY_WISHES.length > 1 && idx === lastWishIndex) idx = (idx + 1) % COZY_WISHES.length;
+      lastWishIndex = idx;
+      return COZY_WISHES[idx];
+    }
+
+    function generateDrinkTitle(base, spiceObjs) {
+      if (spiceObjs.length === 0) return `Чистый «${base.poeticPrefix}»`;
+      if (spiceObjs.length === 1) return `${base.poeticPrefix} с ${spiceObjs[0].genitive}`;
+      if (spiceObjs.length === 2) return `${base.poeticPrefix} с ${spiceObjs[0].genitive} и ${spiceObjs[1].genitive}`;
+      return `${base.poeticPrefix}: ${spiceObjs[0].name.toLowerCase()}, ${spiceObjs[1].name.toLowerCase()} и ${spiceObjs[2].name.toLowerCase()}`;
+    }
+
+    function triggerBrewSparkles() {
+      const stage = document.getElementById('cup-stage');
+      if (!stage) return;
+      stage.classList.remove('is-brewing');
+      void stage.offsetWidth;
+      stage.classList.add('is-brewing');
+      for (let i = 0; i < 12; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'sparkle-particle';
+        const angle = (Math.PI * 2 * i) / 12 + (Math.random() * 0.25);
+        const dist = 55 + Math.random() * 60;
+        dot.style.left = '50%';
+        dot.style.top = '48%';
+        dot.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+        dot.style.setProperty('--dy', `${Math.sin(angle) * dist - 18}px`);
+        stage.appendChild(dot);
+        setTimeout(() => dot.remove(), 950);
+      }
+    }
+
+    function brewDrink() {
+      const base = getBase(state.baseId);
+      const mug = getMug(state.mugId);
+      const spiceObjs = state.spiceIds.map((id) => getSpice(id)).filter(Boolean);
+      const title = generateDrinkTitle(base, spiceObjs);
+      const wish = pickNonRepeatingWish();
+
+      lastBrewedRecipe = {
+        id: `tea-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        title,
+        baseShort: base.short,
+        baseColor: base.color,
+        mugName: mug.name,
+        spices: spiceObjs.map((s) => `${s.emoji} ${s.name}`),
+        wish
+      };
+
+      triggerBrewSparkles();
+
+      const section = document.getElementById('result-section');
+      document.getElementById('result-title').textContent = title;
+      document.getElementById('result-badges').innerHTML = `
+        <span class="forest-badge">${escapeHtml(base.short)}</span>
+        <span class="forest-badge">${escapeHtml(mug.short)}</span>
+        ${lastBrewedRecipe.spices.map((s) => `<span class="forest-badge">${escapeHtml(s)}</span>`).join('')}
+      `;
+      document.getElementById('result-wish').textContent = wish;
+      document.getElementById('save-feedback').textContent = '';
+
+      if (section) {
+        section.classList.remove('hidden');
+        section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function randomizeRecipe() {
+      state.baseId = BASES[Math.floor(Math.random() * BASES.length)].id;
+      state.mugId = MUGS[Math.floor(Math.random() * MUGS.length)].id;
+      state.spiceIds = [...SPICES].sort(() => Math.random() - 0.5).slice(0, 2 + Math.floor(Math.random() * 2)).map((s) => s.id);
+      renderSelectors();
+      renderCupPreview();
+      brewDrink();
+    }
+
+    function loadJson(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveJson(key, list) {
+      try {
+        localStorage.setItem(key, JSON.stringify(list));
+      } catch (err) {
+        console.error('Ошибка сохранения:', err);
+      }
+    }
+
+    function renderSavedShelf() {
+      const grid = document.getElementById('saved-shelf-grid');
+      const countEl = document.getElementById('shelf-count');
+      if (!grid) return;
+      if (countEl) countEl.textContent = `Сохранённых рецептов: ${savedShelf.length}`;
+
+      if (savedShelf.length === 0) {
+        grid.innerHTML = `<div class="rounded-2xl p-6 text-center sm:col-span-2 lg:col-span-3" style="background: var(--paper-bg); border: 1px dashed var(--card-border);"><p class="font-hand text-2xl" style="color: var(--accent);">Полочка пока пуста</p><p class="mt-1 text-sm" style="color: var(--text-muted);">Завари свой первый напиток выше и нажми «Сохранить на полочку».</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = savedShelf.map((item) => `
+        <article class="saved-drink-card flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="swatch-dot" style="background: ${escapeHtml(item.baseColor || '#7a4b32')};"></span>
+                <h3 class="text-sm font-bold leading-snug sm:text-base">${escapeHtml(item.title)}</h3>
+              </div>
+              <button type="button" class="trash-btn" data-delete-recipe="${escapeHtml(item.id)}" aria-label="Удалить напиток">
+                <svg class="svg-icon h-4 w-4" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M7 7l1 12a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2l1-12" /></svg>
+              </button>
+            </div>
+            <p class="mt-2 text-xs" style="color: var(--text-muted);">${escapeHtml(item.baseShort)} · ${escapeHtml(item.mugName)}</p>
+            <div class="mt-3 flex flex-wrap gap-1.5">${(item.spices || []).map((sp) => `<span class="forest-badge">${escapeHtml(sp)}</span>`).join('')}</div>
+          </div>
+          <p class="font-hand mt-4 text-xl leading-snug" style="color: var(--accent);">${escapeHtml(item.wish)}</p>
+        </article>
+      `).join('');
+
+      grid.querySelectorAll('[data-delete-recipe]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          savedShelf = savedShelf.filter((r) => r.id !== btn.dataset.deleteRecipe);
+          saveJson(SHELF_STORAGE_KEY, savedShelf);
+          renderSavedShelf();
+        });
+      });
+    }
+
+    function renderSavedCandles() {
+      const grid = document.getElementById('saved-candles-grid');
+      const countEl = document.getElementById('candles-shelf-count');
+      if (!grid) return;
+      if (countEl) countEl.textContent = `Сохранённых свечей: ${savedCandles.length}`;
+
+      if (savedCandles.length === 0) {
+        grid.innerHTML = `<div class="rounded-2xl p-6 text-center sm:col-span-2 lg:col-span-3" style="background: var(--paper-bg); border: 1px dashed var(--card-border);"><p class="font-hand text-2xl" style="color: var(--accent);">Свечная полка пока пуста</p><p class="mt-1 text-sm" style="color: var(--text-muted);">Собери свечу выше и нажми «Сохранить свечу».</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = savedCandles.map((item) => `
+        <article class="saved-drink-card flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="swatch-dot" style="background: ${escapeHtml(item.waxHex || '#e8b85a')};"></span>
+                <h3 class="text-sm font-bold leading-snug sm:text-base">${escapeHtml(item.title)}</h3>
+              </div>
+              <button type="button" class="trash-btn" data-delete-candle="${escapeHtml(item.id)}" aria-label="Удалить свечу">
+                <svg class="svg-icon h-4 w-4" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M7 7l1 12a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2l1-12" /></svg>
+              </button>
+            </div>
+            <p class="mt-2 text-xs" style="color: var(--text-muted);">${escapeHtml(item.vesselName)} · ${escapeHtml(item.waxName)}</p>
+            <div class="mt-3 flex flex-wrap gap-1.5">${(item.scents || []).map((sc) => `<span class="forest-badge">${escapeHtml(sc)}</span>`).join('')}</div>
+          </div>
+          <p class="font-hand mt-4 text-xl leading-snug" style="color: var(--accent);">${escapeHtml(item.note)}</p>
+        </article>
+      `).join('');
+
+      grid.querySelectorAll('[data-delete-candle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          savedCandles = savedCandles.filter((c) => c.id !== btn.dataset.deleteCandle);
+          saveJson(CANDLES_STORAGE_KEY, savedCandles);
+          renderSavedCandles();
+        });
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initChromeControls();
+
+      savedShelf = loadJson(SHELF_STORAGE_KEY);
+      savedCandles = loadJson(CANDLES_STORAGE_KEY);
+
+      renderSelectors();
+      renderCupPreview();
+      renderSavedShelf();
+
+      renderCandleSelectors();
+      renderCandlePreview();
+      renderSavedCandles();
+
+      document.getElementById('brew-btn')?.addEventListener('click', brewDrink);
+      document.getElementById('random-btn')?.addEventListener('click', randomizeRecipe);
+
+      document.getElementById('save-recipe-btn')?.addEventListener('click', () => {
+        const feedbackEl = document.getElementById('save-feedback');
+        if (!lastBrewedRecipe) return;
+        savedShelf.unshift({ ...lastBrewedRecipe });
+        saveJson(SHELF_STORAGE_KEY, savedShelf);
+        renderSavedShelf();
+        if (feedbackEl) {
+          feedbackEl.textContent = 'Сохранено на полочку!';
+          setTimeout(() => { if (feedbackEl.textContent === 'Сохранено на полочку!') feedbackEl.textContent = ''; }, 2200);
+        }
+      });
+
+      document.getElementById('toggle-flame-btn')?.addEventListener('click', () => {
+        candleState.lit = !candleState.lit;
+        renderCandlePreview();
+      });
+
+      document.getElementById('save-candle-btn')?.addEventListener('click', () => {
+        const feedbackEl = document.getElementById('candle-save-feedback');
+        const { wax, vessel, scentObjs, title, note } = getCandleMeta();
+        savedCandles.unshift({
+          id: `candle-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          title,
+          vesselName: vessel.name,
+          waxName: wax.name,
+          waxHex: wax.hex,
+          scents: scentObjs.map((s) => `${s.emoji} ${s.name}`),
+          note
+        });
+        saveJson(CANDLES_STORAGE_KEY, savedCandles);
+        renderSavedCandles();
+        if (feedbackEl) {
+          feedbackEl.textContent = 'Свеча сохранена!';
+          setTimeout(() => { if (feedbackEl.textContent === 'Свеча сохранена!') feedbackEl.textContent = ''; }, 2200);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
