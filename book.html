@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="ru" data-theme="night">
 <head>
-  <title>Книга цитат · Наш зимний лес</title>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Книга наших цитат · Наш зимний лес</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -31,9 +31,9 @@
       --bg-top: #0b141a;
       --bg-mid: #102029;
       --bg-bottom: #162b34;
-      --card-bg: rgba(18, 34, 43, 0.78);
-      --card-elevated: rgba(23, 43, 54, 0.92);
-      --paper-bg: rgba(25, 45, 56, 0.86);
+      --card-bg: rgba(18, 34, 43, 0.84);
+      --card-elevated: rgba(23, 43, 54, 0.93);
+      --paper-bg: rgba(25, 45, 56, 0.9);
       --card-border: rgba(167, 207, 224, 0.16);
       --text-main: #edf5f8;
       --text-muted: #9eb7c4;
@@ -41,6 +41,8 @@
       --accent-strong: #f2c48a;
       --accent-ink: #131c21;
       --accent-soft: rgba(234, 182, 118, 0.15);
+      --pill-bg: rgba(34, 53, 62, 0.72);
+      --pill-border: rgba(167, 207, 224, 0.22);
       --anniversary-glow: rgba(246, 194, 112, 0.34);
       --tree-1: #0c1920;
       --tree-2: #081217;
@@ -52,7 +54,7 @@
       --bg-top: #dcebf2;
       --bg-mid: #eaf3f7;
       --bg-bottom: #f7efe4;
-      --card-bg: rgba(255, 252, 247, 0.84);
+      --card-bg: rgba(255, 252, 247, 0.88);
       --card-elevated: rgba(255, 254, 250, 0.96);
       --paper-bg: rgba(255, 253, 249, 0.99);
       --card-border: rgba(45, 76, 92, 0.16);
@@ -62,6 +64,8 @@
       --accent-strong: #b4691e;
       --accent-ink: #fffaf2;
       --accent-soft: rgba(201, 123, 43, 0.14);
+      --pill-bg: rgba(232, 240, 245, 0.85);
+      --pill-border: rgba(45, 76, 92, 0.2);
       --anniversary-glow: rgba(214, 136, 42, 0.28);
       --tree-1: #b8d1de;
       --tree-2: #9ab9ca;
@@ -99,7 +103,7 @@
       stroke-linejoin: round;
     }
 
-    /* Холст для падающего снега */
+    /* Холст падающего снега */
     #snow-canvas {
       position: fixed;
       inset: 0;
@@ -109,7 +113,6 @@
       z-index: 5;
     }
 
-    /* Стеклянные панели и карточки */
     .glass-panel {
       background: var(--card-bg);
       border: 1px solid var(--card-border);
@@ -126,84 +129,205 @@
       box-shadow: var(--shadow);
     }
 
-    .forest-card {
-      position: relative;
+    /* Кнопки переключения режимов в шапке */
+    .mode-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 11px 22px;
+      border-radius: 999px;
+      font-family: 'Rubik', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border: 1px solid var(--pill-border);
+      background: var(--pill-bg);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
+    }
+
+    .mode-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .mode-btn.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      box-shadow: 0 0 28px var(--anniversary-glow);
+    }
+
+    /* Главная рамка словаря в стиле первого скриншота */
+    .wordbook-shell {
+      border-radius: 30px;
       background: var(--card-bg);
       border: 1px solid var(--card-border);
-      border-radius: 26px;
-      padding: 22px;
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       box-shadow: var(--shadow);
-      transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.3s ease, background 0.3s ease;
+      padding: 24px 20px 28px;
+    }
+
+    @media (min-width: 640px) {
+      .wordbook-shell {
+        padding: 28px 28px 32px;
+      }
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+    }
+
+    /* Карточка словаря с верхней закладкой */
+    .dict-card {
+      position: relative;
+      border-radius: 22px;
+      background: var(--card-elevated);
+      border: 1px solid var(--card-border);
+      padding: 22px 20px 20px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+      transition: transform 0.22s ease, border-color 0.22s ease;
       overflow: hidden;
     }
 
-    .forest-card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 6px;
-      background: linear-gradient(90deg, transparent, var(--accent), transparent);
-      opacity: 0.45;
-      transition: opacity 0.28s ease, height 0.28s ease;
+    .dict-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
     }
 
-    .forest-card:hover {
+    .bookmark-tab {
+      position: absolute;
+      top: 0;
+      left: 22px;
+      width: 22px;
+      height: 11px;
+      border-bottom-left-radius: 6px;
+      border-bottom-right-radius: 6px;
+      background: var(--accent);
+      opacity: 0.55;
+    }
+
+    .trash-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .trash-btn:hover {
+      color: #f28b82;
+      background: rgba(242, 139, 130, 0.12);
+      border-color: rgba(242, 139, 130, 0.35);
+    }
+
+    /* Фильтры книжных полок */
+    .filter-pill {
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      border: 1px solid var(--pill-border);
+      background: var(--pill-bg);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-pill:hover {
+      border-color: var(--accent);
+    }
+
+    .filter-pill.is-active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Карточка цитаты на книжной полке */
+    .quote-shelf-card {
+      position: relative;
+      border-radius: 26px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 26px 24px 24px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .quote-shelf-card:hover {
       transform: translateY(-4px);
       border-color: var(--accent);
     }
 
-    .forest-card:hover::before {
-      opacity: 0.9;
-    }
-
-    .forest-spread {
-      position: relative;
-      border-radius: 30px;
-      border: 1.5px solid var(--accent);
-      background:
-        radial-gradient(circle at top right, var(--accent-soft), transparent 58%),
-        radial-gradient(circle at bottom left, var(--anniversary-glow), transparent 65%),
-        var(--card-elevated);
-      box-shadow: var(--shadow), 0 0 36px var(--anniversary-glow);
-      overflow: hidden;
-    }
-
-    .forest-spread::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 6px;
-      background: linear-gradient(90deg, transparent, var(--accent), transparent);
-      opacity: 0.75;
-    }
-
-    .forest-badge {
+    .fandom-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 4px 12px;
+      padding: 6px 14px;
       border-radius: 999px;
-      font-size: 0.76rem;
+      font-size: 0.72rem;
       font-weight: 600;
-      background: var(--accent-soft);
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
       color: var(--accent);
     }
 
-    .forest-note {
+    .margin-note {
       border-left: 2.5px solid var(--accent);
-      padding: 4px 0 4px 14px;
+      padding: 4px 0 4px 16px;
       font-family: 'Caveat', cursive;
-      font-size: 1.5rem;
+      font-size: 1.55rem;
+      line-height: 1.28;
       color: var(--accent);
-      line-height: 1.3;
     }
 
+    /* Поля форм */
+    .forest-input,
+    .forest-textarea,
+    .forest-select {
+      width: 100%;
+      border-radius: 16px;
+      border: 1px solid var(--card-border);
+      background: var(--paper-bg);
+      color: var(--text-main);
+      padding: 11px 15px;
+      font-family: 'Rubik', sans-serif;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .forest-input:focus,
+    .forest-textarea:focus,
+    .forest-select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    /* Силуэт зимнего леса снизу */
     .forest-silhouette {
       position: fixed;
       left: 0;
@@ -213,72 +337,6 @@
       height: 150px;
       pointer-events: none;
       z-index: 1;
-    }
-
-    /* Элементы вкладок, фильтров и формы цитатника */
-    .tab-btn {
-      background: var(--card-bg);
-      color: var(--text-main);
-      border: 1px solid var(--card-border);
-      border-radius: 999px;
-      padding: 10px 22px;
-      font-family: 'Comfortaa', 'Rubik', sans-serif;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      transition: all 0.25s ease;
-    }
-
-    .tab-btn:hover {
-      border-color: var(--accent);
-      transform: translateY(-2px);
-    }
-
-    .tab-btn.active {
-      background: var(--accent);
-      color: var(--accent-ink);
-      border-color: var(--accent);
-      box-shadow: 0 8px 22px var(--anniversary-glow);
-    }
-
-    .filter-chip {
-      background: var(--card-bg);
-      color: var(--text-muted);
-      border: 1px solid var(--card-border);
-      border-radius: 999px;
-      padding: 7px 16px;
-      font-size: 0.86rem;
-      cursor: pointer;
-      transition: all 0.22s ease;
-    }
-
-    .filter-chip.active,
-    .filter-chip:hover {
-      color: var(--accent);
-      border-color: var(--accent);
-      background: var(--accent-soft);
-    }
-
-    .field-input,
-    .field-textarea {
-      width: 100%;
-      background: var(--paper-bg);
-      color: var(--text-main);
-      border: 1px solid var(--card-border);
-      border-radius: 14px;
-      padding: 11px 14px;
-      font-size: 0.92rem;
-      outline: none;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease;
-    }
-
-    .field-input:focus,
-    .field-textarea:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft);
     }
   </style>
 </head>
@@ -334,7 +392,7 @@
       </div>
     </div>
 
-    <!-- Выпадающее меню для мобильных экранов -->
+    <!-- Мобильное меню -->
     <div id="mobile-nav-drawer" class="glass-elevated mx-auto mt-2 hidden max-w-6xl rounded-3xl p-3 md:hidden">
       <ul class="flex flex-col gap-1 text-sm font-medium">
         <li><a href="index.html" class="block rounded-2xl px-4 py-2.5" style="color: var(--text-muted);">Лес</a></li>
@@ -348,80 +406,215 @@
   </header>
 
   <main class="relative z-10 mx-auto max-w-6xl px-4 pt-8 sm:px-6 sm:pt-10">
-    <!-- Заголовок страницы -->
+    <!-- Заголовок и переключатель режимов -->
     <section class="mb-9 text-center">
-      <p class="font-hand mb-1 text-2xl sm:text-3xl" style="color: var(--accent);">
+      <p class="font-hand mb-1 italic text-2xl sm:text-[1.7rem]" style="color: var(--accent);">
         страницы с закладками и приписками на полях
       </p>
-      <h1 class="text-2xl font-bold tracking-tight sm:text-4xl lg:text-[2.65rem]">
+      <h1 class="text-3xl font-bold tracking-tight sm:text-4xl lg:text-[2.7rem]">
         Книга наших цитат
       </h1>
       <p class="mx-auto mt-3 max-w-2xl text-sm leading-relaxed sm:text-base" style="color: var(--text-muted);">
-        Тот самый цитатник и книжные полки с заметками, которые греют в любое время года.
+        Словарь имени нас и книжные страницы с цитатами, которые звучат как ты.
       </p>
+
+      <div class="mt-6 flex flex-wrap items-center justify-center gap-3" role="tablist" aria-label="Разделы книги">
+        <button
+          id="tab-dictionary"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          aria-controls="view-dictionary"
+          class="mode-btn is-active"
+        >
+          <svg class="svg-icon h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 0-2 2V4Z" />
+            <path d="M9 4v6l2.5-1.5L14 10V4" />
+          </svg>
+          <span>Тот самый цитатник</span>
+        </button>
+
+        <button
+          id="tab-shelves"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="view-shelves"
+          class="mode-btn"
+        >
+          <svg class="svg-icon h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z" />
+          </svg>
+          <span>Книжные полки</span>
+        </button>
+      </div>
     </section>
 
-    <!-- Переключатель вкладок книги -->
-    <div class="mb-8 flex flex-wrap justify-center gap-3" role="tablist" aria-label="Разделы книги">
-      <button class="tab-btn active" data-tab="dictionary" type="button" role="tab" aria-selected="true">
-        Тот самый цитатник
-      </button>
-      <button class="tab-btn" data-tab="shelves" type="button" role="tab" aria-selected="false">
-        Книжные полки
-      </button>
-    </div>
-
-    <!-- Вкладка 1: Тот самый цитатник -->
-    <section id="tab-dictionary" class="tab-panel" role="tabpanel">
-      <div class="forest-spread p-6 sm:p-8">
-        <div class="mb-6 flex flex-wrap items-center justify-between gap-3 border-b pb-4" style="border-color: var(--card-border);">
-          <span id="sync-status" class="forest-badge">Локальный словарь готов</span>
-          <span id="page-counter" class="font-hand text-2xl" style="color: var(--accent);"></span>
+    <!-- VIEW 1: Тот самый цитатник -->
+    <section id="view-dictionary" role="tabpanel" aria-labelledby="tab-dictionary" class="space-y-8">
+      <div class="wordbook-shell">
+        <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <span class="sync-pill">Синхронизация включена: записи видны вам обеим</span>
+          <p id="dictionary-count-label" class="font-hand m-0 text-2xl sm:text-[1.65rem]" style="color: var(--accent);">
+            Страниц в словаре: 4
+          </p>
         </div>
 
-        <div id="dict-grid" class="mb-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3"></div>
+        <hr class="my-5 border-0 border-t border-dashed" style="border-color: var(--card-border);" />
 
-        <!-- Форма добавления новой записи -->
-        <div class="border-t pt-6" style="border-color: var(--card-border);">
-          <h2 class="mb-4 text-lg font-bold">Добавить новую страницу</h2>
-          <div class="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <input id="new-word" class="field-input" type="text" placeholder="Слово, фраза или цитата" />
-            <input id="new-pos" class="field-input" type="text" placeholder="Пометка (например: фраза / локальный мем)" />
+        <div id="dictionary-grid" class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3"></div>
+      </div>
+
+      <!-- Форма добавления новой словарной записи -->
+      <div class="glass-panel rounded-3xl p-6 sm:p-8">
+        <p class="font-hand text-2xl" style="color: var(--accent);">новая страница в словаре</p>
+        <h2 class="mt-1 text-xl font-bold sm:text-2xl">Добавить слово или фразу</h2>
+
+        <form id="dictionary-form" class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label for="dict-term" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider" style="color: var(--text-muted);">
+              Слово или фраза
+            </label>
+            <input
+              id="dict-term"
+              name="term"
+              type="text"
+              required
+              placeholder="Например: Тёплый плед"
+              class="forest-input"
+            />
           </div>
-          <textarea id="new-def" class="field-textarea mb-4 min-h-[90px]" placeholder="Значение или приписка на полях..."></textarea>
-          <div class="flex flex-wrap gap-3">
+
+          <div>
+            <label for="dict-pos" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider" style="color: var(--text-muted);">
+              Часть речи / эмоция
+            </label>
+            <input
+              id="dict-pos"
+              name="pos"
+              type="text"
+              required
+              placeholder="фраза, крик души, сущ. название..."
+              class="forest-input"
+            />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="dict-meaning" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider" style="color: var(--text-muted);">
+              Значение
+            </label>
+            <textarea
+              id="dict-meaning"
+              name="meaning"
+              rows="2"
+              required
+              placeholder="Что эта фраза или реакция значит для нас..."
+              class="forest-textarea"
+            ></textarea>
+          </div>
+
+          <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-1">
+            <p id="dict-feedback" class="text-sm font-medium" style="color: var(--accent);"></p>
             <button
-              id="save-word-btn"
-              type="button"
-              class="rounded-full px-5 py-2.5 text-sm font-semibold transition hover:scale-[1.02]"
+              type="submit"
+              class="rounded-full px-6 py-2.5 text-sm font-semibold transition hover:scale-[1.02]"
               style="background: var(--accent); color: var(--accent-ink);"
             >
-              Сохранить страницу
-            </button>
-            <button
-              id="copy-word-btn"
-              type="button"
-              class="glass-elevated rounded-full px-5 py-2.5 text-sm font-medium transition hover:opacity-90"
-              style="color: var(--text-main);"
-            >
-              Скопировать текст
+              Добавить в словарь
             </button>
           </div>
-          <p id="book-status" class="forest-note mt-4 border-none p-0"></p>
-        </div>
+        </form>
       </div>
     </section>
 
-    <!-- Вкладка 2: Книжные полки -->
-    <section id="tab-shelves" class="tab-panel hidden" role="tabpanel">
-      <div id="fandom-filters" class="mb-6 flex flex-wrap justify-center gap-2.5">
-        <button class="filter-chip active" data-fandom="all" type="button">Все</button>
-        <button class="filter-chip" data-fandom="Всё ради игры" type="button">Всё ради игры</button>
-        <button class="filter-chip" data-fandom="ЛВПГ" type="button">ЛВПГ</button>
-        <button class="filter-chip" data-fandom="ОЧМЛ" type="button">ОЧМЛ</button>
-        <button class="filter-chip" data-fandom="Песни Нервов" type="button">Песни Нервов</button>
+    <!-- VIEW 2: Книжные полки -->
+    <section id="view-shelves" role="tabpanel" aria-labelledby="tab-shelves" class="hidden space-y-8">
+      <div class="text-center">
+        <div id="shelves-filters" class="flex flex-wrap items-center justify-center gap-2.5" role="group" aria-label="Фильтр по фандому"></div>
       </div>
-      <div id="quotes-list" class="grid grid-cols-1 gap-5 md:grid-cols-2"></div>
+
+      <div id="shelves-grid" class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"></div>
+
+      <!-- Форма добавления цитаты на книжную полку -->
+      <div class="glass-panel rounded-3xl p-6 sm:p-8">
+        <p class="font-hand text-2xl" style="color: var(--accent);">новая закладка на книжной полке</p>
+        <h2 class="mt-1 text-xl font-bold sm:text-2xl">Добавить цитату</h2>
+
+        <form id="quote-form" class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label for="quote-fandom" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider" style="color: var(--text-muted);">
+              Фандом / раздел
+            </label>
+            <input
+              id="quote-fandom"
+              name="fandom"
+              type="text"
+              required
+              list="fandom-suggestions"
+              placeholder="Всё ради игры, ЛВПГ, ОЧМЛ, Песни Нервов..."
+              class="forest-input"
+            />
+            <datalist id="fandom-suggestions">
+              <option value="Всё ради игры"></option>
+              <option value="ЛВПГ"></option>
+              <option value="ОЧМЛ"></option>
+              <option value="Песни Нервов"></option>
+            </datalist>
+          </div>
+
+          <div>
+            <label for="quote-source" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider" style="color: var(--text-muted);">
+              Источник
+            </label>
+            <input
+              id="quote-source"
+              name="source"
+              type="text"
+              required
+              placeholder="Название истории, книги или группы"
+              class="forest-input"
+            />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="quote-text" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider" style="color: var(--text-muted);">
+              Цитата
+            </label>
+            <textarea
+              id="quote-text"
+              name="text"
+              rows="3"
+              required
+              placeholder="Текст цитаты..."
+              class="forest-textarea"
+            ></textarea>
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="quote-note" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider" style="color: var(--text-muted);">
+              Приписка на полях (Caveat)
+            </label>
+            <input
+              id="quote-note"
+              name="note"
+              type="text"
+              placeholder="Твоя личная заметка..."
+              class="forest-input"
+            />
+          </div>
+
+          <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-1">
+            <p id="quote-feedback" class="text-sm font-medium" style="color: var(--accent);"></p>
+            <button
+              type="submit"
+              class="rounded-full px-6 py-2.5 text-sm font-semibold transition hover:scale-[1.02]"
+              style="background: var(--accent); color: var(--accent-ink);"
+            >
+              Сохранить цитату
+            </button>
+          </div>
+        </form>
+      </div>
     </section>
   </main>
 
@@ -433,44 +626,71 @@
 
   <script>
     const THEME_STORAGE_KEY = 'winter-forest-theme';
-    const FIREBASE_DB_URL = 'https://nika-forest-default-rtdb.europe-west1.firebasedatabase.app';
-    const DICT_STORAGE_KEY = 'nika-forest-dictionary-v2';
+    const DICTIONARY_STORAGE_KEY = 'winter-forest-dictionary-entries-v1';
+    const QUOTES_STORAGE_KEY = 'winter-forest-book-shelves-quotes-v1';
 
-    const DEFAULT_DICT = [
-      { id: 'd-1', word: 'Ми энд зис герл', pos: 'фраза', def: 'Статус на все случаи жизни, когда нужно напомнить о поддержке и близости.' },
-      { id: 'd-2', word: 'Зимний лес', pos: 'сущ., локация', def: 'Тихое место, где всегда горит свет фонаря и хватает тепла на двоих.' },
-      { id: 'd-3', word: 'Ночной пинг', pos: 'сущ., ритуал', def: 'Короткий сигнал из леса: я рядом, даже когда между нами расстояние.' }
-    ];
-
-    const QUOTES_DATA = [
+    const DEFAULT_DICTIONARY = [
       {
-        fandom: 'Всё ради игры',
-        text: 'Сюда можно вписать любимую цитату из «Всё ради игры».',
-        source: 'Всё ради игры',
-        note: 'Приписка на полях: тёплая заметка для этой страницы.'
+        id: 'dict-1',
+        term: 'Ми энд зис герл',
+        pos: 'фраза',
+        meaning: 'Статус на все случаи жизни, когда нужно объяснить, почему я снова на твоей стороне.'
       },
       {
-        fandom: 'ЛВПГ',
-        text: 'Сюда можно вписать любимую цитату из ЛВПГ.',
-        source: 'ЛВПГ',
-        note: 'Приписка на полях: момент, который хочется сохранить.'
+        id: 'dict-2',
+        term: 'ВЯВЯВЯВЯВВЯВЯВЯ',
+        pos: 'крик души',
+        meaning: 'По моему эта эмоция не требует контекста да'
       },
       {
-        fandom: 'ОЧМЛ',
-        text: 'Сюда можно вписать любимую цитату из ОЧМЛ.',
-        source: 'ОЧМЛ',
-        note: 'Приписка на полях: строчка с особым настроением.'
+        id: 'dict-3',
+        term: 'Ты такая авававававав',
+        pos: 'крик души',
+        meaning: 'Моё базовое состояние при виде тебя'
       },
       {
-        fandom: 'Песни Нервов',
-        text: 'Сюда можно вписать любимую строчку из песен «Нервов».',
-        source: 'Песни Нервов',
-        note: 'Приписка на полях: мелодия и слова, от которых становится теплее.'
+        id: 'dict-4',
+        term: 'И т.д.',
+        pos: 'сущ. название',
+        meaning: 'Без чего не может обойтись любое перечисление любимых людей'
       }
     ];
 
+    const quotesData = [
+      {
+        fandom: 'Всё ради игры',
+        text: 'Да или нет?',
+        source: 'Всё ради игры',
+        note: 'Эта фраза имеет для меня особое значение до сих пор'
+      },
+      {
+        fandom: 'ЛВПГ',
+        text: 'Я тебя никогда не забуду В+Ю',
+        source: 'ЛВПГ',
+        note: 'Это то, что Юрка с Володей написали в последнюю ночь перед переездом. Помни об этом, солнце'
+      },
+      {
+        fandom: 'ОЧМЛ',
+        text: 'Может быть, одного меня недостаточно, чтобы перевесить негатив....и твоя жизнь снова обрела смысл. Но у мены нет другого меня, и я отдаю тебе все самое ценное.',
+        source: 'ОЧМЛ',
+        note: 'Меня недостаточно, я знаю, киц. Но это все, что я могу предложить'
+      },
+      {
+        fandom: 'Песни Нервов',
+        text: 'Я слышу твое сердце по ночам, тобой пропитан каждый сантиметр.',
+        source: 'Нервы',
+        note: 'Недавно поняла, что ты окружаешь меня всецело '
+      }
+    ];
+
+    const SHELF_FILTERS = ['Все', 'Всё ради игры', 'ЛВПГ', 'ОЧМЛ', 'Песни Нервов'];
+
+    let dictionaryEntries = [];
+    let quotesList = [];
+    let activeFandomFilter = 'Все';
+
     /**
-     * Экранирует спецсимволы перед вставкой в HTML.
+     * Экранирует спецсимволы HTML для безопасного вывода пользовательского ввода.
      */
     function escapeHtml(str) {
       return String(str ?? '')
@@ -481,7 +701,62 @@
     }
 
     /**
-     * Применяет выбранную тему ('night' или 'morning') и обновляет иконку переключателя.
+     * Загружает записи словаря из localStorage или возвращает набор по умолчанию.
+     */
+    function loadDictionary() {
+      try {
+        const raw = localStorage.getItem(DICTIONARY_STORAGE_KEY);
+        if (raw === null) return DEFAULT_DICTIONARY.map((item) => ({ ...item }));
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return DEFAULT_DICTIONARY.map((item) => ({ ...item }));
+        return parsed.filter((item) => item && typeof item.term === 'string' && item.term.trim().length > 0);
+      } catch {
+        return DEFAULT_DICTIONARY.map((item) => ({ ...item }));
+      }
+    }
+
+    /**
+     * Сохраняет записи словаря в localStorage.
+     */
+    function saveDictionary(list) {
+      try {
+        localStorage.setItem(DICTIONARY_STORAGE_KEY, JSON.stringify(list));
+      } catch (err) {
+        console.error('Ошибка сохранения словаря:', err);
+      }
+    }
+
+    /**
+     * Загружает цитаты книжных полок из localStorage или возвращает quotesData по умолчанию.
+     */
+    function loadQuotes() {
+      try {
+        const raw = localStorage.getItem(QUOTES_STORAGE_KEY);
+        if (raw === null) return quotesData.map((item) => ({ ...item }));
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed) || parsed.length === 0) {
+          return quotesData.map((item) => ({ ...item }));
+        }
+        return parsed.filter((item) => item && typeof item.text === 'string' && item.text.trim().length > 0);
+      } catch {
+        return quotesData.map((item) => ({ ...item }));
+      }
+    }
+
+    /**
+     * Сохраняет цитаты книжных полок в localStorage.
+     */
+    function saveQuotes(list) {
+      try {
+        localStorage.setItem(QUOTES_STORAGE_KEY, JSON.stringify(list));
+      } catch (err) {
+        console.error('Ошибка сохранения цитат:', err);
+      }
+    }
+
+    /**
+     * Применяет выбранную тему ('night' или 'morning'), сохраняет её в localStorage
+     * и обновляет иконку переключателя.
      */
     function applyTheme(theme) {
       try {
@@ -507,7 +782,7 @@
     }
 
     /**
-     * Запускает анимацию падающих снежинок на canvas.
+     * Запускает анимацию падающего снега на холсте #snow-canvas.
      */
     function initSnowCanvas() {
       const canvas = document.getElementById('snow-canvas');
@@ -553,7 +828,7 @@
     }
 
     /**
-     * Инициализирует переключатель темы, мобильное меню и снег.
+     * Инициализирует тему, мобильное меню и снегопад.
      */
     function initChromeControls() {
       let savedTheme = 'night';
@@ -581,259 +856,258 @@
     }
 
     /**
-     * Обновляет статусное сообщение под формой цитатника.
+     * Переключает активную вкладку между «Тот самый цитатник» и «Книжные полки».
      */
-    function setBookNotice(msg) {
-      const el = document.getElementById('book-status');
-      if (el) el.textContent = msg;
+    function initModeTabs() {
+      const tabDict = document.getElementById('tab-dictionary');
+      const tabShelves = document.getElementById('tab-shelves');
+      const viewDict = document.getElementById('view-dictionary');
+      const viewShelves = document.getElementById('view-shelves');
+      if (!tabDict || !tabShelves || !viewDict || !viewShelves) return;
+
+      function activateMode(mode) {
+        const isDict = mode === 'dictionary';
+        tabDict.classList.toggle('is-active', isDict);
+        tabShelves.classList.toggle('is-active', !isDict);
+        tabDict.setAttribute('aria-selected', String(isDict));
+        tabShelves.setAttribute('aria-selected', String(!isDict));
+        viewDict.classList.toggle('hidden', !isDict);
+        viewShelves.classList.toggle('hidden', isDict);
+      }
+
+      tabDict.addEventListener('click', () => activateMode('dictionary'));
+      tabShelves.addEventListener('click', () => activateMode('shelves'));
     }
 
     /**
-     * Загружает записи словаря из localStorage.
+     * Рендерит карточки словаря, счётчик страниц и обработчик удаления.
      */
-    function loadLocalDict() {
-      try {
-        const raw = localStorage.getItem(DICT_STORAGE_KEY);
-        if (!raw) {
-          localStorage.setItem(DICT_STORAGE_KEY, JSON.stringify(DEFAULT_DICT));
-          return [...DEFAULT_DICT];
-        }
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? parsed : [...DEFAULT_DICT];
-      } catch (err) {
-        console.error('Ошибка чтения словаря из localStorage:', err);
-        return [...DEFAULT_DICT];
-      }
-    }
-
-    /**
-     * Сохраняет массив записей словаря в localStorage.
-     */
-    function saveLocalDict(items) {
-      try {
-        localStorage.setItem(DICT_STORAGE_KEY, JSON.stringify(items));
-      } catch (err) {
-        console.error('Ошибка записи словаря в localStorage:', err);
-      }
-    }
-
-    /**
-     * Получает записи словаря из Firebase Realtime Database с откатом на localStorage.
-     */
-    async function getDictItems() {
-      const badge = document.getElementById('sync-status');
-      if (!FIREBASE_DB_URL) {
-        if (badge) badge.textContent = 'Локальный режим';
-        return loadLocalDict();
-      }
-      try {
-        const res = await fetch(`${FIREBASE_DB_URL}/dictionary.json`);
-        if (!res.ok) throw new Error('network');
-        const data = await res.json();
-        if (badge) badge.textContent = 'Синхронизация активна';
-        if (!data || typeof data !== 'object') return loadLocalDict();
-        const remoteItems = Object.entries(data).map(([id, val]) => ({ ...val, id }));
-        saveLocalDict(remoteItems);
-        return remoteItems;
-      } catch {
-        if (badge) badge.textContent = 'Локальные записи';
-        return loadLocalDict();
-      }
-    }
-
-    /**
-     * Сохраняет запись словаря локально и отправляет в Firebase Realtime Database.
-     */
-    async function saveDictItem(item) {
-      const local = loadLocalDict();
-      local.push(item);
-      saveLocalDict(local);
-
-      if (FIREBASE_DB_URL) {
-        try {
-          await fetch(`${FIREBASE_DB_URL}/dictionary/${encodeURIComponent(item.id)}.json`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(item)
-          });
-        } catch (err) {
-          console.error('Ошибка синхронизации при сохранении:', err);
-        }
-      }
-    }
-
-    /**
-     * Удаляет запись словаря локально и из Firebase Realtime Database.
-     */
-    async function removeDictItem(id) {
-      const filtered = loadLocalDict().filter((x) => x.id !== id);
-      saveLocalDict(filtered);
-
-      if (FIREBASE_DB_URL) {
-        try {
-          await fetch(`${FIREBASE_DB_URL}/dictionary/${encodeURIComponent(id)}.json`, {
-            method: 'DELETE'
-          });
-        } catch (err) {
-          console.error('Ошибка синхронизации при удалении:', err);
-        }
-      }
-    }
-
-    /**
-     * Отрисовывает карточки словаря и счётчик страниц.
-     */
-    async function renderDictionary() {
-      const grid = document.getElementById('dict-grid');
-      const counter = document.getElementById('page-counter');
+    function renderDictionary() {
+      const grid = document.getElementById('dictionary-grid');
+      const countLabel = document.getElementById('dictionary-count-label');
       if (!grid) return;
 
-      const items = await getDictItems();
-      if (counter) counter.textContent = `Страниц в цитатнике: ${items.length}`;
+      if (countLabel) {
+        countLabel.textContent = `Страниц в словаре: ${dictionaryEntries.length}`;
+      }
 
-      if (!items.length) {
-        grid.innerHTML = `<div class="forest-card col-span-full text-center"><p style="color: var(--text-muted);">Пока здесь пусто — добавь первую страницу ниже.</p></div>`;
+      if (dictionaryEntries.length === 0) {
+        grid.innerHTML = `
+          <div class="rounded-2xl p-6 text-center md:col-span-2 lg:col-span-3" style="background: var(--paper-bg); border: 1px dashed var(--card-border);">
+            <p class="font-hand text-2xl" style="color: var(--accent);">Пока пусто</p>
+            <p class="mt-1 text-sm" style="color: var(--text-muted);">Добавь первую запись в форме ниже.</p>
+          </div>
+        `;
         return;
       }
 
-      grid.innerHTML = items.map((item) => `
-        <article class="forest-card flex flex-col justify-between">
-          <div>
-            <div class="flex items-start justify-between gap-2">
-              <span class="forest-badge">${escapeHtml(item.pos || 'заметка')}</span>
-              <button
-                type="button"
-                data-del-id="${escapeHtml(item.id)}"
-                class="rounded-full px-2.5 py-1 text-xs font-medium transition hover:opacity-80"
-                style="background: var(--accent-soft); color: var(--accent);"
-              >
-                Удалить
-              </button>
+      grid.innerHTML = dictionaryEntries.map((entry) => `
+        <article class="dict-card" data-dict-id="${escapeHtml(entry.id)}">
+          <span class="bookmark-tab" aria-hidden="true"></span>
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="font-hand text-3xl font-semibold leading-tight" style="color: var(--accent);">
+                ${escapeHtml(entry.term)}
+              </h3>
+              <p class="mt-0.5 text-sm italic" style="color: var(--text-muted);">
+                ${escapeHtml(entry.pos)}
+              </p>
             </div>
-            <h3 class="mt-3 text-lg font-bold" style="color: var(--accent);">${escapeHtml(item.word)}</h3>
-            <p class="mt-2 text-sm leading-relaxed" style="color: var(--text-main);">${escapeHtml(item.def)}</p>
+            <button
+              type="button"
+              class="trash-btn"
+              data-delete-dict="${escapeHtml(entry.id)}"
+              aria-label="Удалить запись «${escapeHtml(entry.term)}»"
+              title="Удалить запись"
+            >
+              <svg class="svg-icon h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M7 7l1 12a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2l1-12" />
+              </svg>
+            </button>
           </div>
+
+          <p class="mt-4 text-sm font-medium leading-relaxed sm:text-[0.95rem]" style="color: var(--text-main);">
+            ${escapeHtml(entry.meaning)}
+          </p>
         </article>
       `).join('');
 
-      grid.querySelectorAll('[data-del-id]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          await removeDictItem(btn.dataset.delId);
-          await renderDictionary();
-          setBookNotice('Страница удалена.');
+      grid.querySelectorAll('[data-delete-dict]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.dataset.deleteDict;
+          dictionaryEntries = dictionaryEntries.filter((item) => item.id !== targetId);
+          saveDictionary(dictionaryEntries);
+          renderDictionary();
         });
       });
     }
 
     /**
-     * Отрисовывает карточки книжных полок с фильтрацией по разделу.
+     * Подключает форму добавления новой словарной записи.
      */
-    function renderQuotes(fandom = 'all') {
-      const list = document.getElementById('quotes-list');
-      if (!list) return;
-      const items = fandom === 'all' ? QUOTES_DATA : QUOTES_DATA.filter((q) => q.fandom === fandom);
-      list.innerHTML = items.map((q) => `
-        <article class="forest-card flex flex-col justify-between">
+    function initDictionaryForm() {
+      const form = document.getElementById('dictionary-form');
+      const feedback = document.getElementById('dict-feedback');
+      if (!form) return;
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const termInput = document.getElementById('dict-term');
+        const posInput = document.getElementById('dict-pos');
+        const meaningInput = document.getElementById('dict-meaning');
+
+        const term = (termInput?.value || '').trim();
+        const pos = (posInput?.value || '').trim() || 'фраза';
+        const meaning = (meaningInput?.value || '').trim();
+
+        if (!term || !meaning) {
+          if (feedback) feedback.textContent = 'Заполни слово/фразу и значение.';
+          return;
+        }
+
+        dictionaryEntries.push({
+          id: `dict-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          term,
+          pos,
+          meaning
+        });
+
+        saveDictionary(dictionaryEntries);
+        renderDictionary();
+        form.reset();
+
+        if (feedback) {
+          feedback.textContent = 'Запись добавлена в словарь.';
+          setTimeout(() => {
+            if (feedback.textContent === 'Запись добавлена в словарь.') {
+              feedback.textContent = '';
+            }
+          }, 2200);
+        }
+      });
+    }
+
+    /**
+     * Рендерит плашки фильтров по фандомам и карточки цитат на книжных полках.
+     */
+    function renderShelves() {
+      const filtersWrap = document.getElementById('shelves-filters');
+      const grid = document.getElementById('shelves-grid');
+      if (!filtersWrap || !grid) return;
+
+      const extraFandoms = quotesList
+        .map((q) => (q.fandom || '').trim())
+        .filter((f) => f && !SHELF_FILTERS.includes(f));
+      const allFilters = [...SHELF_FILTERS, ...Array.from(new Set(extraFandoms))];
+
+      if (!allFilters.includes(activeFandomFilter)) {
+        activeFandomFilter = 'Все';
+      }
+
+      filtersWrap.innerHTML = allFilters.map((tag) => `
+        <button
+          type="button"
+          data-shelf-filter="${escapeHtml(tag)}"
+          class="filter-pill ${tag === activeFandomFilter ? 'is-active' : ''}"
+        >
+          ${escapeHtml(tag)}
+        </button>
+      `).join('');
+
+      filtersWrap.querySelectorAll('[data-shelf-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeFandomFilter = btn.dataset.shelfFilter || 'Все';
+          renderShelves();
+        });
+      });
+
+      const visibleQuotes = activeFandomFilter === 'Все'
+        ? quotesList
+        : quotesList.filter((q) => (q.fandom || '').trim() === activeFandomFilter);
+
+      grid.innerHTML = visibleQuotes.map((q) => `
+        <article class="quote-shelf-card">
           <div>
-            <span class="forest-badge">${escapeHtml(q.fandom)}</span>
-            <p class="mt-3 text-base leading-relaxed" style="color: var(--text-main);">«${escapeHtml(q.text)}»</p>
-            <p class="mt-2 text-xs" style="color: var(--text-muted);">${escapeHtml(q.source)}</p>
+            <div class="flex items-start justify-between gap-3">
+              <span class="fandom-pill">${escapeHtml(q.fandom)}</span>
+              <span class="font-display text-lg font-bold leading-none select-none" style="color: var(--text-muted); opacity: 0.45;" aria-hidden="true">««</span>
+            </div>
+
+            <blockquote class="mt-5 text-lg font-medium leading-relaxed sm:text-xl" style="color: var(--text-main);">
+              «${escapeHtml(q.text)}»
+            </blockquote>
+
+            <p class="mt-3 text-sm" style="color: var(--text-muted);">
+              ${escapeHtml(q.source)}
+            </p>
           </div>
-          <p class="forest-note mt-4">${escapeHtml(q.note)}</p>
+
+          ${q.note ? `<p class="margin-note mt-7">${escapeHtml(q.note.trim())}</p>` : ''}
         </article>
       `).join('');
     }
 
     /**
-     * Копирует текст в буфер обмена с fallback через execCommand для iframe.
+     * Подключает форму добавления новой цитаты на книжную полку.
      */
-    function copyTextFallback(text) {
-      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-        navigator.clipboard.writeText(text).then(() => {
-          setBookNotice('Скопировано в буфер обмена.');
-        }).catch(() => {
-          execCopy(text);
-        });
-      } else {
-        execCopy(text);
-      }
-    }
+    function initQuoteForm() {
+      const form = document.getElementById('quote-form');
+      const feedback = document.getElementById('quote-feedback');
+      if (!form) return;
 
-    function execCopy(text) {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        setBookNotice('Скопировано в буфер обмена.');
-      } catch (err) {
-        console.error('Ошибка копирования:', err);
-        setBookNotice('Не удалось скопировать текст.');
-      }
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        const fandomInput = document.getElementById('quote-fandom');
+        const sourceInput = document.getElementById('quote-source');
+        const textInput = document.getElementById('quote-text');
+        const noteInput = document.getElementById('quote-note');
+
+        const fandom = (fandomInput?.value || '').trim();
+        const source = (sourceInput?.value || '').trim();
+        const text = (textInput?.value || '').trim();
+        const note = (noteInput?.value || '').trim();
+
+        if (!text) {
+          if (feedback) feedback.textContent = 'Напиши текст цитаты перед сохранением.';
+          return;
+        }
+
+        quotesList.push({
+          fandom: fandom || source || 'Книжные полки',
+          text,
+          source: source || fandom || 'Книжные полки',
+          note
+        });
+
+        saveQuotes(quotesList);
+        activeFandomFilter = 'Все';
+        renderShelves();
+        form.reset();
+
+        if (feedback) {
+          feedback.textContent = 'Цитата сохранена на книжной полке.';
+          setTimeout(() => {
+            if (feedback.textContent === 'Цитата сохранена на книжной полке.') {
+              feedback.textContent = '';
+            }
+          }, 2200);
+        }
+      });
     }
 
     document.addEventListener('DOMContentLoaded', () => {
       initChromeControls();
+      initModeTabs();
+
+      dictionaryEntries = loadDictionary();
+      quotesList = loadQuotes();
+
       renderDictionary();
-      renderQuotes('all');
+      renderShelves();
 
-      document.querySelectorAll('.tab-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('.tab-btn').forEach((b) => {
-            b.classList.remove('active');
-            b.setAttribute('aria-selected', 'false');
-          });
-          document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
-          btn.classList.add('active');
-          btn.setAttribute('aria-selected', 'true');
-          document.getElementById('tab-' + btn.dataset.tab)?.classList.remove('hidden');
-        });
-      });
-
-      document.querySelectorAll('.filter-chip').forEach((chip) => {
-        chip.addEventListener('click', () => {
-          document.querySelectorAll('.filter-chip').forEach((c) => c.classList.remove('active'));
-          chip.classList.add('active');
-          renderQuotes(chip.dataset.fandom);
-        });
-      });
-
-      document.getElementById('save-word-btn')?.addEventListener('click', async () => {
-        const wordInput = document.getElementById('new-word');
-        const posInput = document.getElementById('new-pos');
-        const defInput = document.getElementById('new-def');
-        const word = wordInput?.value.trim() || '';
-        const pos = posInput?.value.trim() || 'новая страница';
-        const def = defInput?.value.trim() || '';
-
-        if (!word || !def) {
-          setBookNotice('Напиши фразу и значение или приписку.');
-          return;
-        }
-
-        await saveDictItem({ id: 'entry-' + Date.now(), word, pos, def });
-        await renderDictionary();
-        if (wordInput) wordInput.value = '';
-        if (posInput) posInput.value = '';
-        if (defInput) defInput.value = '';
-        setBookNotice('Новая страница добавлена в цитатник.');
-      });
-
-      document.getElementById('copy-word-btn')?.addEventListener('click', () => {
-        const word = document.getElementById('new-word')?.value.trim() || '';
-        const pos = document.getElementById('new-pos')?.value.trim() || 'новая страница';
-        const def = document.getElementById('new-def')?.value.trim() || '';
-        if (!word && !def) {
-          setBookNotice('Сначала заполни поля выше.');
-          return;
-        }
-        copyTextFallback(`Новая страница: ${word} (${pos}) — ${def}`);
-      });
+      initDictionaryForm();
+      initQuoteForm();
     });
   </script>
 </body>
