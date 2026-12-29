@@ -3,567 +3,843 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Наши глаза — Наш зимний лес</title>
-  <link rel="stylesheet" href="styles-unified.css" />
+  <title>Наши глаза · Наш зимний лес</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Comfortaa:wght@500;600;700&family=Rubik:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Comfortaa', 'Rubik', 'sans-serif'],
+            sans: ['Rubik', 'sans-serif'],
+            hand: ['Caveat', 'cursive'],
+          },
+        },
+      },
+    };
+  </script>
   <style>
-  /* Стили страницы «Наши глаза» (.eyes-page): работают и при наличии класса .eyes-page, и без него */
-  .eyes-stage,
-  .eyes-page .eyes-stage {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-    gap: 24px;
-    margin-bottom: 36px;
-  }
+    /* Цветовые токены ночной и утренней тем зимнего леса */
+    :root,
+    [data-theme="night"] {
+      --bg-top: #0b141a;
+      --bg-mid: #102029;
+      --bg-bottom: #162b34;
+      --card-bg: rgba(18, 34, 43, 0.82);
+      --card-elevated: rgba(23, 43, 54, 0.92);
+      --paper-bg: rgba(25, 45, 56, 0.88);
+      --card-border: rgba(167, 207, 224, 0.16);
+      --text-main: #edf5f8;
+      --text-muted: #9eb7c4;
+      --accent: #eab676;
+      --accent-strong: #f2c48a;
+      --accent-ink: #131c21;
+      --accent-soft: rgba(234, 182, 118, 0.15);
+      --pill-bg: rgba(34, 53, 62, 0.72);
+      --pill-border: rgba(167, 207, 224, 0.22);
+      --anniversary-glow: rgba(246, 194, 112, 0.34);
+      --tree-1: #0c1920;
+      --tree-2: #081217;
+      --snow-color: rgba(236, 246, 252, 0.78);
+      --shadow: 0 18px 44px rgba(3, 9, 13, 0.45);
+    }
 
-  .eye-lens-card,
-  .eyes-page .eye-lens-card {
-    position: relative;
-    border-radius: 28px;
-    padding: 28px 24px 26px;
-    background: var(--card-bg, rgba(20, 43, 55, 0.72));
-    border: 1px solid var(--card-border, rgba(234, 182, 118, 0.24));
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    box-shadow: var(--shadow, 0 18px 42px rgba(4, 14, 20, 0.32));
-    text-align: center;
-    transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.3s ease;
-  }
+    [data-theme="morning"] {
+      --bg-top: #dcebf2;
+      --bg-mid: #eaf3f7;
+      --bg-bottom: #f7efe4;
+      --card-bg: rgba(255, 252, 247, 0.86);
+      --card-elevated: rgba(255, 254, 250, 0.96);
+      --paper-bg: rgba(255, 253, 249, 0.99);
+      --card-border: rgba(45, 76, 92, 0.16);
+      --text-main: #1b2d36;
+      --text-muted: #55707d;
+      --accent: #c97b2b;
+      --accent-strong: #b4691e;
+      --accent-ink: #fffaf2;
+      --accent-soft: rgba(201, 123, 43, 0.14);
+      --pill-bg: rgba(232, 240, 245, 0.85);
+      --pill-border: rgba(45, 76, 92, 0.2);
+      --anniversary-glow: rgba(214, 136, 42, 0.28);
+      --tree-1: #b8d1de;
+      --tree-2: #9ab9ca;
+      --snow-color: rgba(255, 255, 255, 0.85);
+      --shadow: 0 16px 38px rgba(36, 65, 80, 0.12);
+    }
 
-  .eye-lens-card:hover,
-  .eyes-page .eye-lens-card:hover {
-    transform: translateY(-4px);
-    border-color: var(--accent, #eab676);
-  }
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
 
-  .eye-badge,
-  .eyes-page .eye-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.78rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    padding: 5px 14px;
-    border-radius: 999px;
-    background: var(--accent-soft, rgba(234, 182, 118, 0.17));
-    color: var(--accent, #eab676);
-    border: 1px solid var(--card-border, rgba(234, 182, 118, 0.24));
-    margin-bottom: 18px;
-    font-weight: 500;
-  }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Rubik', sans-serif;
+      color: var(--text-main);
+      background: linear-gradient(175deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bottom) 100%);
+      transition: background 0.4s ease, color 0.3s ease;
+      overflow-x: hidden;
+    }
 
-  .iris-frame,
-  .eyes-page .iris-frame {
-    position: relative;
-    width: 168px;
-    height: 168px;
-    margin: 0 auto 18px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.14), rgba(0, 0, 0, 0.25));
-    border: 2px solid var(--card-border, rgba(234, 182, 118, 0.24));
-    box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.35), 0 12px 26px rgba(0, 0, 0, 0.22);
-    cursor: pointer;
-    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
-  }
+    h1, h2, h3, .font-display {
+      font-family: 'Comfortaa', 'Rubik', sans-serif;
+    }
 
-  .iris-frame:hover,
-  .eyes-page .iris-frame:hover {
-    transform: scale(1.03);
-    border-color: var(--accent, #eab676);
-  }
+    .font-hand {
+      font-family: 'Caveat', cursive;
+    }
 
-  .iris-disc,
-  .eyes-page .iris-disc {
-    position: relative;
-    width: 132px;
-    height: 132px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.48);
-    transition: transform 0.25s ease-out, filter 0.3s ease;
-  }
+    .svg-icon {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.65;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
 
-  .iris-disc--amber,
-  .eyes-page .iris-disc--amber {
-    background:
-      repeating-conic-gradient(
-        from 0deg,
-        rgba(234, 182, 118, 0.18) 0deg 6deg,
-        rgba(58, 30, 14, 0.22) 6deg 12deg
-      ),
-      radial-gradient(circle at 50% 50%, #3a1d0d 0%, #6e3b18 46%, #8f5022 76%, #4a2610 100%);
-  }
+    /* Холст падающего снега */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
 
-  .iris-disc--moss,
-  .eyes-page .iris-disc--moss {
-    background:
-      repeating-conic-gradient(
-        from 0deg,
-        rgba(181, 214, 168, 0.16) 0deg 5deg,
-        rgba(22, 48, 36, 0.22) 5deg 10deg
-      ),
-      radial-gradient(circle at 50% 50%, #162e23 0%, #2f6349 48%, #5b8f64 78%, #284737 100%);
-  }
+    .glass-panel {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+    }
 
-  .pupil-dot,
-  .eyes-page .pupil-dot {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 32% 30%, #1a2226 0%, #05080a 80%);
-    box-shadow: 0 0 14px rgba(0, 0, 0, 0.65);
-    transition: transform 0.2s ease-out, width 0.35s ease, height 0.35s ease;
-    position: relative;
-  }
+    .glass-elevated {
+      background: var(--card-elevated);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: var(--shadow);
+    }
 
-  .iris-frame.is-focused .pupil-dot,
-  .eyes-page .iris-frame.is-focused .pupil-dot {
-    width: 34px;
-    height: 34px;
-  }
+    /* Карточки двух взглядов */
+    .eye-card {
+      position: relative;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 30px;
+      padding: 32px 26px 28px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+      transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.3s ease;
+      overflow: hidden;
+    }
 
-  .catchlight,
-  .eyes-page .catchlight {
-    position: absolute;
-    top: 24%;
-    left: 26%;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: rgba(255, 250, 240, 0.85);
-    filter: blur(0.4px);
-    pointer-events: none;
-  }
+    .eye-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+    }
 
-  .catchlight--small,
-  .eyes-page .catchlight--small {
-    top: 62%;
-    left: 64%;
-    width: 8px;
-    height: 8px;
-    background: rgba(255, 250, 240, 0.45);
-  }
+    .eye-card.is-focused {
+      border-color: var(--accent);
+      box-shadow: var(--shadow), 0 0 32px var(--anniversary-glow);
+    }
 
-  .eye-lens-card h2,
-  .eyes-page .eye-lens-card h2 {
-    font-size: 1.35rem;
-    margin-bottom: 8px;
-  }
+    .eyebrow-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
 
-  .eye-poetic,
-  .eyes-page .eye-poetic {
-    font-family: 'Caveat', cursive;
-    font-size: 1.45rem;
-    color: var(--accent, #eab676);
-    margin-bottom: 12px;
-    line-height: 1.25;
-  }
+    /* Внешняя оправа и радужка с радиальными волокнами */
+    .iris-outer {
+      width: 176px;
+      height: 176px;
+      margin: 0 auto;
+      border-radius: 50%;
+      padding: 9px;
+      background: rgba(16, 30, 38, 0.58);
+      border: 1px solid var(--pill-border);
+      box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.45), 0 12px 30px rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
 
-  .eye-desc,
-  .eyes-page .eye-desc {
-    font-size: 0.92rem;
-    color: var(--text-muted, #c2d4dc);
-    line-height: 1.6;
-    margin-bottom: 18px;
-  }
+    .iris-disc {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.55);
+    }
 
-  .palette-row,
-  .eyes-page .palette-row {
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
+    /* Глубокий тёмно-коричневый / почти чёрный карий взгляд у зрачка */
+    .iris-disc--brown {
+      background:
+        repeating-conic-gradient(
+          from 0deg,
+          rgba(19, 8, 2, 0.42) 0deg 5deg,
+          rgba(77, 38, 12, 0.28) 5deg 10deg,
+          rgba(44, 20, 5, 0.36) 10deg 15deg
+        ),
+        radial-gradient(circle at 50% 50%, #4d260c 0%, #2c1405 52%, #130802 100%);
+    }
 
-  .swatch-chip,
-  .eyes-page .swatch-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 5px 11px;
-    border-radius: 999px;
-    font-size: 0.78rem;
-    color: var(--text-muted, #c2d4dc);
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--card-border, rgba(234, 182, 118, 0.24));
-  }
+    /* Контрастный зелёный взгляд: глубокая хвоя и светлый лист/мох */
+    .iris-disc--green {
+      background:
+        repeating-conic-gradient(
+          from 0deg,
+          rgba(12, 33, 22, 0.42) 0deg 5deg,
+          rgba(123, 194, 147, 0.28) 5deg 10deg,
+          rgba(35, 77, 54, 0.35) 10deg 15deg
+        ),
+        radial-gradient(circle at 48% 46%, #7bc293 0%, #5c996f 34%, #234d36 68%, #0c2116 100%);
+    }
 
-  .swatch-dot,
-  .eyes-page .swatch-dot {
-    width: 11px;
-    height: 11px;
-    border-radius: 50%;
-    flex-shrink: 0;
-  }
+    .gaze-layer {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translate(var(--gaze-x, 0px), var(--gaze-y, 0px));
+      transition: transform 0.2s ease-out;
+    }
 
-  .gazes-grid,
-  .eyes-page .gazes-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 18px;
-    margin-top: 20px;
-  }
+    .pupil-dot {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 34% 30%, #1d2529 0%, #050708 72%, #000000 100%);
+      box-shadow: 0 0 14px rgba(0, 0, 0, 0.75);
+      transition: transform 0.25s ease;
+    }
 
-  .gaze-card,
-  .eyes-page .gaze-card {
-    background: var(--card-bg, rgba(20, 43, 55, 0.72));
-    border: 1px solid var(--card-border, rgba(234, 182, 118, 0.24));
-    border-radius: 22px;
-    padding: 22px;
-    backdrop-filter: blur(12px);
-    box-shadow: var(--shadow, 0 18px 42px rgba(4, 14, 20, 0.32));
-    cursor: pointer;
-    transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
-  }
+    .catchlight-main {
+      position: absolute;
+      top: 25%;
+      left: 34%;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: rgba(242, 247, 250, 0.9);
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.55);
+      pointer-events: none;
+    }
 
-  .gaze-card:hover,
-  .gaze-card.is-active,
-  .eyes-page .gaze-card:hover,
-  .eyes-page .gaze-card.is-active {
-    transform: translateY(-3px);
-    border-color: var(--accent, #eab676);
-    background: var(--card-elevated, rgba(26, 54, 68, 0.9));
-  }
+    .catchlight-sub {
+      position: absolute;
+      bottom: 24%;
+      right: 33%;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(235, 243, 248, 0.65);
+      pointer-events: none;
+    }
 
-  .gaze-tag,
-  .eyes-page .gaze-tag {
-    font-size: 0.76rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--accent, #eab676);
-    margin-bottom: 8px;
-    display: block;
-    font-weight: 500;
-  }
+    /* Плашки оттенков внизу карточек */
+    .swatch-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      font-size: 0.8rem;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease;
+    }
 
-  .gaze-card h3,
-  .eyes-page .gaze-card h3 {
-    font-size: 1.1rem;
-    margin-bottom: 8px;
-  }
+    .swatch-chip:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+    }
 
-  .gaze-card p,
-  .eyes-page .gaze-card p {
-    font-size: 0.9rem;
-    color: var(--text-muted, #c2d4dc);
-    line-height: 1.55;
-  }
+    .swatch-chip.is-active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
 
-  .gaze-note,
-  .eyes-page .gaze-note {
-    margin-top: 12px;
-    padding-top: 10px;
-    border-top: 1px dashed var(--card-border, rgba(234, 182, 118, 0.24));
-    font-family: 'Caveat', cursive;
-    font-size: 1.35rem;
-    color: var(--accent, #eab676);
-    display: none;
-  }
+    .swatch-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: inset 0 0 2px rgba(0, 0, 0, 0.45);
+    }
 
-  .gaze-card.is-active .gaze-note,
-  .eyes-page .gaze-card.is-active .gaze-note {
-    display: block;
-  }
+    .forest-spread {
+      position: relative;
+      border-radius: 30px;
+      border: 1.5px solid var(--accent);
+      background:
+        radial-gradient(circle at top right, var(--accent-soft), transparent 58%),
+        radial-gradient(circle at bottom left, var(--anniversary-glow), transparent 65%),
+        var(--card-elevated);
+      box-shadow: var(--shadow), 0 0 36px var(--anniversary-glow);
+      overflow: hidden;
+    }
 
-  .gaze-toolbar,
-  .eyes-page .gaze-toolbar {
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-bottom: 18px;
-  }
-</style>
+    .forest-spread::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0.75;
+    }
+
+    .forest-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .forest-note {
+      border-left: 2.5px solid var(--accent);
+      padding: 4px 0 4px 14px;
+      font-family: 'Caveat', cursive;
+      font-size: 1.55rem;
+      color: var(--accent);
+      line-height: 1.3;
+    }
+
+    .forest-silhouette {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 150px;
+      pointer-events: none;
+      z-index: 1;
+    }
+  </style>
 </head>
-<body>
-  <canvas id="snow-canvas"></canvas>
+<body class="pb-36">
+  <!-- Анимированный снег -->
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
-  <header class="site-header">
-    <nav class="navbar" aria-label="Основная навигация">
-      <a class="nav-brand" href="index.html">
-        <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 3l6 9h-4l4 6H6l4-6H6l6-9z" />
-          <line x1="12" y1="18" x2="12" y2="21" />
+  <!-- Верхняя навигационная панель -->
+  <header class="sticky top-0 z-40 px-4 pt-3">
+    <div class="glass-panel mx-auto flex max-w-6xl items-center justify-between rounded-full px-4 py-2.5 sm:px-6">
+      <a href="index.html" class="font-display flex items-center gap-2.5 text-base font-bold tracking-tight sm:text-lg" style="color: var(--text-main);">
+        <svg class="svg-icon h-6 w-6" style="color: var(--accent);" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3L6.5 11H10L5.5 17.5H18.5L14 11H17.5L12 3Z" />
+          <path d="M12 17.5V21" />
         </svg>
-        <span>Наш зимний лес</span>
+        <span>Наш лес</span>
       </a>
 
-      <ul class="nav-list">
-        <li><a href="index.html">Лес</a></li>
-		 <li><a href="book.html">Книга</a></li>
-		 <li><a href="sleep.html">Сон</a></li>
-        <li><a href="timeline.html">Тропинка</a></li>
-		<li><a href="eyes.html" class="active" aria-current="page">Наши глаза</a></li>
-        <li><a href="letters.html">Письма</a></li>
-     
-      </ul>
+      <nav aria-label="Основная навигация" class="hidden md:block">
+        <ul class="flex items-center gap-1.5 text-sm font-medium">
+          <li><a href="index.html" class="rounded-full px-3.5 py-2 transition hover:opacity-85" style="color: var(--text-muted);">Лес</a></li>
+          <li><a href="book.html" class="rounded-full px-3.5 py-2 transition hover:opacity-85" style="color: var(--text-muted);">Книга</a></li>
+          <li><a href="sleep.html" class="rounded-full px-3.5 py-2 transition hover:opacity-85" style="color: var(--text-muted);">Сон</a></li>
+          <li><a href="timeline.html" class="rounded-full px-3.5 py-2 transition hover:opacity-85" style="color: var(--text-muted);">Тропинка</a></li>
+          <li><a href="eyes.html" aria-current="page" class="rounded-full px-3.5 py-2 font-semibold" style="background: var(--accent-soft); color: var(--accent);">Наши глаза</a></li>
+          <li><a href="letters.html" class="rounded-full px-3.5 py-2 transition hover:opacity-85" style="color: var(--text-muted);">Почта</a></li>
+        </ul>
+      </nav>
 
-      <div class="nav-actions">
-        <button class="theme-btn" id="theme-toggle" type="button" aria-label="Переключить тему">
-          <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="4" />
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-6.34" />
-          </svg>
-        </button>
-        <button class="burger-btn" id="burger-btn" type="button" aria-label="Меню">
-          <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <line x1="4" y1="7" x2="20" y2="7" />
-            <line x1="4" y1="12" x2="20" y2="12" />
-            <line x1="4" y1="17" x2="20" y2="17" />
+      <div class="flex items-center gap-2">
+        <button
+          id="theme-toggle"
+          type="button"
+          class="glass-elevated flex h-10 w-10 items-center justify-center rounded-full transition hover:scale-105"
+          style="color: var(--accent);"
+          aria-label="Переключить тему ночь/утро"
+          title="Переключить тему"
+        ></button>
+
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          class="glass-elevated flex h-10 w-10 items-center justify-center rounded-full md:hidden"
+          style="color: var(--text-main);"
+          aria-expanded="false"
+          aria-controls="mobile-nav-drawer"
+          aria-label="Открыть меню"
+        >
+          <svg class="svg-icon h-5 w-5" viewBox="0 0 24 24">
+            <path d="M4 7h16M4 12h16M4 17h16" />
           </svg>
         </button>
       </div>
-    </nav>
+    </div>
 
-    <div class="mobile-nav-drawer" id="mobile-drawer" hidden>
-      <ul>
-        <li><a href="index.html">Поляна</a></li>
-        <li><a href="timeline.html">Тропинка</a></li>
-        <li><a href="letters.html">Письма</a></li>
-        <li><a href="eyes.html" class="active" aria-current="page">Наши глаза</a></li>
+    <!-- Выпадающее меню для мобильных экранов -->
+    <div id="mobile-nav-drawer" class="glass-elevated mx-auto mt-2 hidden max-w-6xl rounded-3xl p-3 md:hidden">
+      <ul class="flex flex-col gap-1 text-sm font-medium">
+        <li><a href="index.html" class="block rounded-2xl px-4 py-2.5" style="color: var(--text-muted);">Лес</a></li>
+        <li><a href="book.html" class="block rounded-2xl px-4 py-2.5" style="color: var(--text-muted);">Книга</a></li>
+        <li><a href="sleep.html" class="block rounded-2xl px-4 py-2.5" style="color: var(--text-muted);">Сон</a></li>
+        <li><a href="timeline.html" class="block rounded-2xl px-4 py-2.5" style="color: var(--text-muted);">Тропинка</a></li>
+        <li><a href="eyes.html" aria-current="page" class="block rounded-2xl px-4 py-2.5 font-semibold" style="background: var(--accent-soft); color: var(--accent);">Наши глаза</a></li>
+        <li><a href="letters.html" class="block rounded-2xl px-4 py-2.5" style="color: var(--text-muted);">Почта</a></li>
       </ul>
     </div>
   </header>
 
-  <main class="page-main">
-    <section class="page-hero">
-      <p class="page-hero__kicker">цвета хвои и тёплой коры</p>
-      <h1 class="page-hero__title">Наши глаза</h1>
-      <p class="page-hero__subtitle">
-        Будто сам зимний лес поделился оттенками: карий — как согретая кора и янтарный свет в окне,
-        зелёный — как мох под снегом и тихие еловые ветви. Попробуй понаблюдать, как зрачки следуют за курсором или прикоснись к ним.
+  <main class="relative z-10 mx-auto max-w-6xl px-4 pt-8 sm:px-6 sm:pt-10">
+    <!-- Заголовок -->
+    <section class="mb-9 text-center">
+      <p class="font-hand mb-1 text-2xl sm:text-3xl" style="color: var(--accent);">
+        тихий взгляд в зимнем свете
+      </p>
+      <h1 class="text-2xl font-bold tracking-tight sm:text-4xl lg:text-[2.65rem]">
+        Наши глаза
+      </h1>
+      <p class="mx-auto mt-3 max-w-2xl text-sm leading-relaxed sm:text-base" style="color: var(--text-muted);">
+        Поводи курсором по экрану или выбери оттенок внизу карточки — взгляд отзовётся на движение.
       </p>
     </section>
 
-    <section class="eyes-stage" aria-label="Два оттенка леса">
-      <article class="eye-lens-card">
-        <span class="eye-badge">Тёплый янтарь и кора</span>
-        <div class="iris-frame" id="lens-brown" role="button" tabindex="0" aria-label="Карий глаз">
-          <div class="iris-disc iris-disc--amber" id="disc-brown">
-            <div class="pupil-dot" id="pupil-brown"></div>
-            <span class="catchlight"></span>
-            <span class="catchlight catchlight--small"></span>
+    <!-- Две карточки взглядов рядом -->
+    <section class="mb-10 grid grid-cols-1 gap-7 md:grid-cols-2" aria-label="Карий и зелёный взгляды">
+      <!-- Левая карточка: Карий взгляд -->
+      <article id="card-brown" class="eye-card flex flex-col items-center text-center">
+        <span class="eyebrow-pill">ТЁПЛЫЙ ЯНТАРЬ И КОРА</span>
+
+        <div class="my-7">
+          <div class="iris-outer">
+            <div class="iris-disc iris-disc--brown">
+              <div class="gaze-layer" data-gaze-target>
+                <div class="pupil-dot" data-pupil></div>
+                <span class="catchlight-main" aria-hidden="true"></span>
+                <span class="catchlight-sub" aria-hidden="true"></span>
+              </div>
+            </div>
           </div>
         </div>
-        <h2>Карий взгляд</h2>
-        <p class="eye-poetic">«Как тёплый свет фонаря на сухой сосновой коре»</p>
-        <p class="eye-desc">
-          Глубокий, мягкий оттенок, в котором будто собирается вечернее тепло домика у опушки.
+
+        <h2 class="text-2xl font-bold sm:text-[1.7rem]">Карий взгляд</h2>
+        <p class="font-hand mt-2 text-2xl leading-snug" style="color: var(--accent);">
+          «Как тёплый свет фонаря на сухой сосновой коре»
         </p>
-        <div class="palette-row">
-          <span class="swatch-chip"><span class="swatch-dot" style="background:#3a1d0d;"></span>Кора</span>
-          <span class="swatch-chip"><span class="swatch-dot" style="background:#8f5022;"></span>Каштан</span>
-          <span class="swatch-chip"><span class="swatch-dot" style="background:#eab676;"></span>Янтарь</span>
+        <p class="mt-3 max-w-sm text-sm leading-relaxed" style="color: var(--text-muted);">
+          Глубокий, тёмный оттенок у самого зрачка, в котором будто собирается вечернее тепло домика у опушки.
+        </p>
+
+        <div class="mt-7 flex flex-wrap items-center justify-center gap-2.5" role="group" aria-label="Оттенки карего взгляда">
+          <button
+            type="button"
+            class="swatch-chip"
+            data-swatch-eye="card-brown"
+            data-gx="-7"
+            data-gy="5"
+            data-scale="1.08"
+            data-note="Тёмная кора у зрачка — глубокая, почти чёрная тень зимнего вечера."
+          >
+            <span class="swatch-dot" style="background: #130802;"></span>
+            <span>Кора</span>
+          </button>
+
+          <button
+            type="button"
+            class="swatch-chip"
+            data-swatch-eye="card-brown"
+            data-gx="0"
+            data-gy="0"
+            data-scale="1"
+            data-note="Глубокий каштан — тёплый, ровный и спокойный взгляд в центр."
+          >
+            <span class="swatch-dot" style="background: #2c1405;"></span>
+            <span>Каштан</span>
+          </button>
+
+          <button
+            type="button"
+            class="swatch-chip"
+            data-swatch-eye="card-brown"
+            data-gx="8"
+            data-gy="-5"
+            data-scale="1.05"
+            data-note="Янтарный отблеск — мягкий свет фонаря по краю радужки."
+          >
+            <span class="swatch-dot" style="background: #4d260c;"></span>
+            <span>Янтарь</span>
+          </button>
         </div>
       </article>
 
-      <article class="eye-lens-card">
-        <span class="eye-badge">Хвойный мох и тишина</span>
-        <div class="iris-frame" id="lens-green" role="button" tabindex="0" aria-label="Зелёный глаз">
-          <div class="iris-disc iris-disc--moss" id="disc-green">
-            <div class="pupil-dot" id="pupil-green"></div>
-            <span class="catchlight"></span>
-            <span class="catchlight catchlight--small"></span>
+      <!-- Правая карточка: Зелёный взгляд -->
+      <article id="card-green" class="eye-card flex flex-col items-center text-center">
+        <span class="eyebrow-pill">ХВОЙНЫЙ МОХ И ТИШИНА</span>
+
+        <div class="my-7">
+          <div class="iris-outer">
+            <div class="iris-disc iris-disc--green">
+              <div class="gaze-layer" data-gaze-target>
+                <div class="pupil-dot" data-pupil></div>
+                <span class="catchlight-main" aria-hidden="true"></span>
+                <span class="catchlight-sub" aria-hidden="true"></span>
+              </div>
+            </div>
           </div>
         </div>
-        <h2>Зелёный взгляд</h2>
-        <p class="eye-poetic">«Как живой мох под первым снегом и хвоя в сумерках»</p>
-        <p class="eye-desc">
-          Спокойный, лесной цвет, в котором есть и прохлада зимнего воздуха, и мягкая глубина чащи.
+
+        <h2 class="text-2xl font-bold sm:text-[1.7rem]">Зелёный взгляд</h2>
+        <p class="font-hand mt-2 text-2xl leading-snug" style="color: var(--accent);">
+          «Как живой мох под первым снегом и хвоя в сумерках»
         </p>
-        <div class="palette-row">
-          <span class="swatch-chip"><span class="swatch-dot" style="background:#162e23;"></span>Хвоя</span>
-          <span class="swatch-chip"><span class="swatch-dot" style="background:#2f6349;"></span>Лесной мох</span>
-          <span class="swatch-chip"><span class="swatch-dot" style="background:#7eb084;"></span>Светлый лист</span>
+        <p class="mt-3 max-w-sm text-sm leading-relaxed" style="color: var(--text-muted);">
+          Контрастный лесной цвет: глубокая тёмная хвоя в глубине и светлый живой мох на волокнах.
+        </p>
+
+        <div class="mt-7 flex flex-wrap items-center justify-center gap-2.5" role="group" aria-label="Оттенки зелёного взгляда">
+          <button
+            type="button"
+            class="swatch-chip"
+            data-swatch-eye="card-green"
+            data-gx="-8"
+            data-gy="4"
+            data-scale="1.08"
+            data-note="Глубокая хвоя — тёмная зелень зимних елей в тишине чащи."
+          >
+            <span class="swatch-dot" style="background: #0c2116;"></span>
+            <span>Хвоя</span>
+          </button>
+
+          <button
+            type="button"
+            class="swatch-chip"
+            data-swatch-eye="card-green"
+            data-gx="0"
+            data-gy="0"
+            data-scale="1"
+            data-note="Лесной мох — насыщенный зелёный оттенок под зимним небом."
+          >
+            <span class="swatch-dot" style="background: #5c996f;"></span>
+            <span>Лесной мох</span>
+          </button>
+
+          <button
+            type="button"
+            class="swatch-chip"
+            data-swatch-eye="card-green"
+            data-gx="8"
+            data-gy="-5"
+            data-scale="1.05"
+            data-note="Светлый лист — ясная, более светлая зелень, тронутая утренним светом."
+          >
+            <span class="swatch-dot" style="background: #7bc293;"></span>
+            <span>Светлый лист</span>
+          </button>
         </div>
       </article>
     </section>
 
-    <section aria-labelledby="gazes-heading">
-      <h2 class="section-title" id="gazes-heading">Взгляды из леса</h2>
+    <!-- Нижний разворот с заметкой в Caveat и кнопками -->
+    <section class="forest-spread p-6 sm:p-8" aria-label="Настроение взгляда">
+      <div class="flex flex-col justify-between gap-5 md:flex-row md:items-center">
+        <div>
+          <span class="forest-badge">Тихий уголок</span>
+          <p id="eyes-forest-note" class="forest-note mt-3">
+            Когда слова не обязательны, взгляд всё равно говорит о тепле и близости.
+          </p>
+        </div>
 
-      <div class="gaze-toolbar">
-        <button class="btn-primary" type="button" id="focus-together-btn">Встретиться взглядом</button>
-        <button class="btn-secondary" type="button" id="random-gaze-btn">Случайный момент</button>
-      </div>
-
-      <div class="gazes-grid" id="gazes-grid">
-        <article class="gaze-card" data-note="Карий и зелёный рядом — как тёплый плед на зелёном мху.">
-          <span class="gaze-tag">Два оттенка</span>
-          <h3>Рядом в одном лесу</h3>
-          <p>Когда два лесных цвета встречаются, зимний пейзаж становится объёмнее и уютнее.</p>
-          <div class="gaze-note">Карий и зелёный рядом — как тёплый плед на зелёном мху.</div>
-        </article>
-
-        <article class="gaze-card" data-note="В сумерках зелень становится глубже, а карий ловит отблеск огня.">
-          <span class="gaze-tag">Вечерний свет</span>
-          <h3>На границе сумерек</h3>
-          <p>С наступлением вечера оттенки меняются: появляются блики, тени и особое спокойствие.</p>
-          <div class="gaze-note">В сумерках зелень становится глубже, а карий ловит отблеск огня.</div>
-        </article>
-
-        <article class="gaze-card" data-note="Утром свет делает зелёный прозрачнее, а карий — медовым.">
-          <span class="gaze-tag">Утренний иней</span>
-          <h3>Первый свет на ветках</h3>
-          <p>Светлая тема страницы подчёркивает мягкие переходы — будто солнце коснулось заснеженных крон.</p>
-          <div class="gaze-note">Утром свет делает зелёный прозрачнее, а карий — медовым.</div>
-        </article>
+        <div class="flex flex-wrap gap-3">
+          <button
+            id="btn-look-together"
+            type="button"
+            class="rounded-full px-5 py-2.5 text-sm font-semibold transition hover:scale-[1.02]"
+            style="background: var(--accent); color: var(--accent-ink);"
+          >
+            Смотреть вместе
+          </button>
+          <button
+            id="btn-quiet-light"
+            type="button"
+            class="glass-elevated rounded-full px-5 py-2.5 text-sm font-semibold transition hover:scale-[1.02]"
+            style="color: var(--text-main); border-color: var(--accent);"
+          >
+            Тихий свет
+          </button>
+        </div>
       </div>
     </section>
   </main>
 
-  <svg class="forest-silhouette" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true">
-    <path fill="var(--tree-1)" d="M0,160 L0,108 L36,68 L72,112 L108,54 L148,110 L186,74 L228,118 L270,58 L314,114 L356,78 L402,120 L446,60 L492,116 L538,76 L584,122 L630,62 L678,118 L724,72 L772,120 L820,56 L868,116 L916,78 L964,122 L1012,64 L1060,118 L1108,74 L1158,120 L1206,58 L1256,116 L1304,76 L1354,122 L1402,68 L1440,108 L1440,160 Z" />
-    <path fill="var(--tree-2)" d="M0,160 L0,126 L44,88 L88,130 L132,82 L178,132 L224,92 L272,134 L318,84 L366,132 L414,94 L462,136 L510,86 L558,132 L608,92 L656,136 L704,84 L754,132 L802,94 L852,136 L900,82 L948,132 L998,90 L1046,136 L1096,86 L1144,132 L1194,94 L1242,136 L1292,84 L1340,132 L1390,92 L1440,126 L1440,160 Z" />
+  <!-- Нижний силуэт зимнего леса -->
+  <svg class="forest-silhouette" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="var(--tree-1)" d="M0,220 L0,160 L35,120 L70,165 L110,95 L155,160 L205,110 L255,175 L310,130 L365,180 L430,105 L485,165 L540,125 L600,185 L665,115 L725,170 L790,100 L850,165 L915,120 L975,180 L1040,95 L1105,160 L1165,125 L1225,175 L1290,105 L1350,165 L1405,130 L1440,165 L1440,220 Z" />
+    <path fill="var(--tree-2)" d="M0,220 L0,190 L50,145 L100,195 L150,130 L210,190 L275,150 L335,200 L405,140 L470,195 L535,155 L610,205 L685,135 L750,195 L820,150 L890,200 L960,140 L1030,195 L1100,155 L1175,200 L1245,135 L1315,190 L1380,150 L1440,190 L1440,220 Z" />
   </svg>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
   <script>
-    (function () {
-      const root = document.documentElement;
-      const themeBtn = document.getElementById('theme-toggle');
-      const burgerBtn = document.getElementById('burger-btn');
-      const mobileDrawer = document.getElementById('mobile-drawer');
-      const toastEl = document.getElementById('toast');
+    const THEME_STORAGE_KEY = 'winter-forest-theme';
 
-      const savedTheme = localStorage.getItem('winter-forest-theme') || 'night';
-      root.setAttribute('data-theme', savedTheme);
+    /**
+     * Применяет выбранную тему ('night' или 'morning'), сохраняет её в localStorage
+     * и обновляет иконку переключателя.
+     */
+    function applyTheme(theme) {
+      try {
+        const normalized = theme === 'morning' ? 'morning' : 'night';
+        document.documentElement.setAttribute('data-theme', normalized);
+        localStorage.setItem(THEME_STORAGE_KEY, normalized);
 
-      function showToast(text) {
-        if (!toastEl) return;
-        toastEl.textContent = text;
-        toastEl.classList.add('show');
-        clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2400);
+        const btn = document.getElementById('theme-toggle');
+        if (!btn) return;
+        if (normalized === 'night') {
+          btn.innerHTML = `<svg class="svg-icon h-5 w-5" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-6.3" />
+          </svg>`;
+        } else {
+          btn.innerHTML = `<svg class="svg-icon h-5 w-5" viewBox="0 0 24 24">
+            <path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8a8.5 8.5 0 1 0 11.4 11.4Z" />
+          </svg>`;
+        }
+      } catch (err) {
+        console.error('Ошибка при применении темы:', err);
       }
+    }
 
-      if (themeBtn) {
-        themeBtn.addEventListener('click', () => {
-          const next = root.getAttribute('data-theme') === 'night' ? 'morning' : 'night';
-          root.setAttribute('data-theme', next);
-          localStorage.setItem('winter-forest-theme', next);
-          showToast(next === 'morning' ? 'Утренний свет в лесу' : 'Ночной зимний лес');
-        });
-      }
-
-      if (burgerBtn && mobileDrawer) {
-        burgerBtn.addEventListener('click', () => {
-          const expanded = burgerBtn.getAttribute('aria-expanded') === 'true';
-          burgerBtn.setAttribute('aria-expanded', String(!expanded));
-          mobileDrawer.hidden = expanded;
-        });
-      }
-
+    /**
+     * Запускает анимацию падающего снега на холсте #snow-canvas.
+     */
+    function initSnowCanvas() {
       const canvas = document.getElementById('snow-canvas');
-      if (canvas) {
-        const ctx = canvas.getContext('2d');
-        let w = (canvas.width = window.innerWidth);
-        let h = (canvas.height = window.innerHeight);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
 
-        window.addEventListener('resize', () => {
-          w = canvas.width = window.innerWidth;
-          h = canvas.height = window.innerHeight;
-        });
+      let w = (canvas.width = window.innerWidth);
+      let h = (canvas.height = window.innerHeight);
 
-        const flakes = Array.from({ length: 42 }, () => ({
-          x: Math.random() * w,
-          y: Math.random() * h,
-          r: 1.2 + Math.random() * 2.2,
-          vy: 0.45 + Math.random() * 0.9,
-          vx: -0.25 + Math.random() * 0.5
-        }));
+      const count = Math.min(70, Math.max(30, Math.floor((w * h) / 28000)));
+      const flakes = Array.from({ length: count }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 1.2 + Math.random() * 2.3,
+        vy: 0.45 + Math.random() * 0.8,
+        vx: -0.25 + Math.random() * 0.5,
+        drift: Math.random() * Math.PI * 2,
+      }));
 
-        function tickSnow() {
-          ctx.clearRect(0, 0, w, h);
-          const color = getComputedStyle(root).getPropertyValue('--snow-color').trim() || 'rgba(255,255,255,0.85)';
-          ctx.fillStyle = color;
-          for (const f of flakes) {
-            f.y += f.vy;
-            f.x += f.vx + Math.sin(f.y * 0.01) * 0.2;
-            if (f.y > h) {
-              f.y = -6;
-              f.x = Math.random() * w;
-            }
-            if (f.x < 0) f.x = w;
-            if (f.x > w) f.x = 0;
-            ctx.beginPath();
-            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          requestAnimationFrame(tickSnow);
+      window.addEventListener('resize', () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }, { passive: true });
+
+      function tick() {
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--snow-color').trim() || 'rgba(255,255,255,0.75)';
+        for (const f of flakes) {
+          f.drift += 0.012;
+          f.x += f.vx + Math.sin(f.drift) * 0.25;
+          f.y += f.vy;
+          if (f.y > h + 8) { f.y = -8; f.x = Math.random() * w; }
+          if (f.x > w + 8) f.x = -8;
+          if (f.x < -8) f.x = w + 8;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
         }
-        tickSnow();
+        requestAnimationFrame(tick);
       }
+      requestAnimationFrame(tick);
+    }
 
-      const lenses = [
-        { frame: document.getElementById('lens-brown'), pupil: document.getElementById('pupil-brown'), name: 'Карий взгляд сфокусирован' },
-        { frame: document.getElementById('lens-green'), pupil: document.getElementById('pupil-green'), name: 'Зелёный взгляд сфокусирован' }
-      ];
+    /**
+     * Инициализирует переключатель темы, мобильное меню и снегопад.
+     */
+    function initChromeControls() {
+      let initialTheme = 'night';
+      try {
+        initialTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'night';
+      } catch {
+        initialTheme = 'night';
+      }
+      applyTheme(initialTheme);
 
-      window.addEventListener('pointermove', (e) => {
-        for (const item of lenses) {
-          if (!item.frame || !item.pupil) continue;
-          const rect = item.frame.getBoundingClientRect();
-          const cx = rect.left + rect.width / 2;
-          const cy = rect.top + rect.height / 2;
-          const dx = e.clientX - cx;
-          const dy = e.clientY - cy;
-          const dist = Math.hypot(dx, dy) || 1;
-          const maxShift = 11;
-          const factor = Math.min(maxShift, dist * 0.05) / dist;
-          item.pupil.style.transform = `translate(${(dx * factor).toFixed(1)}px, ${(dy * factor).toFixed(1)}px)`;
-        }
+      document.getElementById('theme-toggle')?.addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme') || 'night';
+        applyTheme(cur === 'night' ? 'morning' : 'night');
       });
 
-      for (const item of lenses) {
-        if (!item.frame) continue;
-        const toggleFocus = () => {
-          item.frame.classList.toggle('is-focused');
-          showToast(item.name);
+      const mobileBtn = document.getElementById('mobile-menu-btn');
+      const mobileDrawer = document.getElementById('mobile-nav-drawer');
+      mobileBtn?.addEventListener('click', () => {
+        const expanded = mobileBtn.getAttribute('aria-expanded') === 'true';
+        mobileBtn.setAttribute('aria-expanded', String(!expanded));
+        mobileDrawer?.classList.toggle('hidden');
+      });
+
+      initSnowCanvas();
+    }
+
+    /**
+     * Управляет положением взгляда радужки, масштабом зрачка, активными оттенками и заметкой.
+     */
+    function initEyesInteractions() {
+      const gazeTargets = Array.from(document.querySelectorAll('[data-gaze-target]'));
+      const pupils = Array.from(document.querySelectorAll('[data-pupil]'));
+      const swatchChips = Array.from(document.querySelectorAll('[data-swatch-eye]'));
+      const noteEl = document.getElementById('eyes-forest-note');
+      const cardBrown = document.getElementById('card-brown');
+      const cardGreen = document.getElementById('card-green');
+
+      let pulseTimeout = null;
+      let sweepInterval = null;
+
+      function clearSequence() {
+        if (pulseTimeout !== null) {
+          clearTimeout(pulseTimeout);
+          pulseTimeout = null;
+        }
+        if (sweepInterval !== null) {
+          clearInterval(sweepInterval);
+          sweepInterval = null;
+        }
+      }
+
+      function setGazeOffset(x, y, pupilScale = 1) {
+        const clampedX = Math.max(-14, Math.min(14, Number.isFinite(x) ? x : 0));
+        const clampedY = Math.max(-12, Math.min(12, Number.isFinite(y) ? y : 0));
+        const clampedScale = Math.max(0.85, Math.min(1.2, Number.isFinite(pupilScale) ? pupilScale : 1));
+
+        for (const el of gazeTargets) {
+          el.style.setProperty('--gaze-x', `${clampedX.toFixed(1)}px`);
+          el.style.setProperty('--gaze-y', `${clampedY.toFixed(1)}px`);
+        }
+        for (const p of pupils) {
+          p.style.transform = `scale(${clampedScale})`;
+        }
+      }
+
+      function focusCard(cardId) {
+        [cardBrown, cardGreen].forEach((card) => {
+          if (!card) return;
+          card.classList.toggle('is-focused', Boolean(cardId) && card.id === cardId);
+        });
+      }
+
+      function pulseGaze(x, y, scale, message) {
+        clearSequence();
+        setGazeOffset(x, y, scale);
+        if (noteEl && message) {
+          noteEl.textContent = message;
+        }
+        pulseTimeout = setTimeout(() => {
+          setGazeOffset(0, 0, 1);
+          pulseTimeout = null;
+        }, 1800);
+      }
+
+      function animateGazeSequence(steps, message) {
+        clearSequence();
+        if (noteEl && message) {
+          noteEl.textContent = message;
+        }
+        let idx = 0;
+        const applyStep = () => {
+          const item = steps[idx];
+          setGazeOffset(item.x, item.y, item.scale);
+          idx += 1;
+          if (idx >= steps.length && sweepInterval !== null) {
+            clearInterval(sweepInterval);
+            sweepInterval = null;
+            pulseTimeout = setTimeout(() => {
+              setGazeOffset(0, 0, 1);
+              pulseTimeout = null;
+            }, 1400);
+          }
         };
-        item.frame.addEventListener('click', toggleFocus);
-        item.frame.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            toggleFocus();
-          }
-        });
+        applyStep();
+        if (steps.length > 1) {
+          sweepInterval = setInterval(applyStep, 420);
+        }
       }
 
-      const gazeCards = Array.from(document.querySelectorAll('.gaze-card'));
-      const focusTogetherBtn = document.getElementById('focus-together-btn');
-      const randomGazeBtn = document.getElementById('random-gaze-btn');
+      document.addEventListener('pointermove', (e) => {
+        const nx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
+        const ny = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
+        setGazeOffset(nx * 13, ny * 11, 1);
+      }, { passive: true });
 
-      gazeCards.forEach((card) => {
-        card.addEventListener('click', () => {
-          const alreadyActive = card.classList.contains('is-active');
-          gazeCards.forEach((c) => c.classList.remove('is-active'));
-          if (!alreadyActive) card.classList.add('is-active');
+      swatchChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          swatchChips.forEach((c) => c.classList.remove('is-active'));
+          chip.classList.add('is-active');
+          focusCard(chip.dataset.swatchEye || null);
+
+          const gx = parseFloat(chip.dataset.gx || '0');
+          const gy = parseFloat(chip.dataset.gy || '0');
+          const scale = parseFloat(chip.dataset.scale || '1');
+          const note = chip.dataset.note || '';
+          pulseGaze(gx, gy, scale, note);
         });
       });
 
-      if (focusTogetherBtn) {
-        focusTogetherBtn.addEventListener('click', () => {
-          lenses.forEach((item) => item.frame && item.frame.classList.toggle('is-focused'));
-          showToast('Оба взгляда встретились в лесу');
-        });
-      }
+      document.getElementById('btn-look-together')?.addEventListener('click', () => {
+        swatchChips.forEach((c) => c.classList.remove('is-active'));
+        focusCard(null);
+        animateGazeSequence(
+          [
+            { x: -7, y: -4, scale: 1.08 },
+            { x: 7, y: -5, scale: 1.12 },
+            { x: 4, y: -3, scale: 1.06 }
+          ],
+          'Смотрим в одну сторону — туда, где снежинки падают медленнее всего.'
+        );
+      });
 
-      if (randomGazeBtn && gazeCards.length) {
-        randomGazeBtn.addEventListener('click', () => {
-          const picked = gazeCards[Math.floor(Math.random() * gazeCards.length)];
-          gazeCards.forEach((c) => c.classList.remove('is-active'));
-          picked.classList.add('is-active');
-          showToast(picked.dataset.note || 'Новый момент в зимнем лесу');
-        });
-      }
-    })();
+      document.getElementById('btn-quiet-light')?.addEventListener('click', () => {
+        swatchChips.forEach((c) => c.classList.remove('is-active'));
+        focusCard(null);
+        animateGazeSequence(
+          [
+            { x: -4, y: 4, scale: 0.94 },
+            { x: -6, y: 5, scale: 0.9 }
+          ],
+          'Тихий вечерний свет — можно не торопиться и просто выдохнуть.'
+        );
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initChromeControls();
+      initEyesInteractions();
+    });
   </script>
 </body>
 </html>
