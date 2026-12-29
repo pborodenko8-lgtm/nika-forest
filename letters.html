@@ -1,0 +1,937 @@
+letters_html = """<!DOCTYPE html>
+<html lang="ru" data-theme="night">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Лесная почта · Наш зимний лес</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Comfortaa:wght@500;600;700&family=Rubik:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Comfortaa', 'Rubik', 'sans-serif'],
+            sans: ['Rubik', 'sans-serif'],
+            hand: ['Caveat', 'cursive'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root,
+    [data-theme="night"] {
+      --bg-top: #0b141a;
+      --bg-mid: #102029;
+      --bg-bottom: #162b34;
+      --card-bg: rgba(18, 34, 43, 0.78);
+      --card-elevated: rgba(23, 43, 54, 0.92);
+      --paper-bg: rgba(25, 45, 56, 0.86);
+      --card-border: rgba(167, 207, 224, 0.16);
+      --text-main: #edf5f8;
+      --text-muted: #9eb7c4;
+      --accent: #eab676;
+      --accent-strong: #f2c48a;
+      --accent-ink: #131c21;
+      --accent-soft: rgba(234, 182, 118, 0.15);
+      --anniversary-glow: rgba(246, 194, 112, 0.34);
+      --tree-1: #0c1920;
+      --tree-2: #081217;
+      --snow-color: rgba(236, 246, 252, 0.78);
+      --shadow: 0 18px 44px rgba(3, 9, 13, 0.45);
+    }
+
+    [data-theme="morning"] {
+      --bg-top: #dcebf2;
+      --bg-mid: #eaf3f7;
+      --bg-bottom: #f7efe4;
+      --card-bg: rgba(255, 252, 247, 0.84);
+      --card-elevated: rgba(255, 254, 250, 0.96);
+      --paper-bg: rgba(255, 253, 249, 0.99);
+      --card-border: rgba(45, 76, 92, 0.16);
+      --text-main: #1b2d36;
+      --text-muted: #55707d;
+      --accent: #c97b2b;
+      --accent-strong: #b4691e;
+      --accent-ink: #fffaf2;
+      --accent-soft: rgba(201, 123, 43, 0.14);
+      --anniversary-glow: rgba(214, 136, 42, 0.28);
+      --tree-1: #b8d1de;
+      --tree-2: #9ab9ca;
+      --snow-color: rgba(255, 255, 255, 0.85);
+      --shadow: 0 16px 38px rgba(36, 65, 80, 0.12);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Rubik', sans-serif;
+      color: var(--text-main);
+      background: linear-gradient(175deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bottom) 100%);
+      transition: background 0.4s ease, color 0.3s ease;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Comfortaa', 'Rubik', sans-serif;
+    }
+
+    .font-hand {
+      font-family: 'Caveat', cursive;
+    }
+
+    .svg-icon {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.65;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .glass-panel {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+    }
+
+    .glass-elevated {
+      background: var(--card-elevated);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: var(--shadow);
+    }
+
+    .envelope-card {
+      position: relative;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 26px;
+      padding: 22px;
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.3s ease, background 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .envelope-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0.45;
+      transition: opacity 0.28s ease, height 0.28s ease;
+    }
+
+    .envelope-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+    }
+
+    .envelope-card:hover::before {
+      opacity: 0.9;
+    }
+
+    .envelope-card.is-open {
+      grid-column: 1 / -1;
+      padding: 28px;
+      border-color: var(--accent);
+      background: var(--card-elevated);
+      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.36), 0 0 0 1px var(--accent-soft);
+    }
+
+    .envelope-card.is-open::before {
+      height: 8px;
+      opacity: 1;
+    }
+
+    .anniversary-envelope {
+      position: relative;
+      border-radius: 30px;
+      border: 1.5px solid var(--accent);
+      background:
+        radial-gradient(circle at top right, var(--accent-soft), transparent 58%),
+        radial-gradient(circle at bottom left, var(--anniversary-glow), transparent 65%),
+        var(--card-elevated);
+      box-shadow: var(--shadow), 0 0 36px var(--anniversary-glow);
+      overflow: hidden;
+      transition: transform 0.3s ease, box-shadow 0.35s ease;
+    }
+
+    .anniversary-envelope:hover {
+      box-shadow: 0 26px 60px rgba(0, 0, 0, 0.38), 0 0 46px var(--anniversary-glow);
+    }
+
+    .anniversary-trigger {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+      padding: 24px;
+      display: block;
+    }
+
+    @media (min-width: 640px) {
+      .anniversary-trigger {
+        padding: 32px 36px 26px;
+      }
+    }
+
+    .anniversary-flap-wrap {
+      position: relative;
+      height: 54px;
+      margin: -24px -24px 20px;
+      background: linear-gradient(180deg, rgba(234, 182, 118, 0.22), rgba(234, 182, 118, 0.04));
+      border-bottom: 1px dashed var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: top center;
+      transform: perspective(700px) rotateX(0deg);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease;
+    }
+
+    @media (min-width: 640px) {
+      .anniversary-flap-wrap {
+        margin: -32px -36px 24px;
+        height: 62px;
+      }
+    }
+
+    .anniversary-envelope.is-open .anniversary-flap-wrap {
+      transform: perspective(700px) rotateX(148deg);
+      background: linear-gradient(180deg, rgba(234, 182, 118, 0.05), rgba(234, 182, 118, 0.18));
+    }
+
+    .anniversary-ribbon {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      background: var(--accent);
+      color: var(--accent-ink);
+      box-shadow: 0 6px 18px var(--anniversary-glow);
+    }
+
+    .anniversary-unfold {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease 0.1s;
+    }
+
+    .anniversary-envelope.is-open .anniversary-unfold {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .anniversary-unfold-inner {
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .anniversary-sheet {
+      margin: 0 24px 26px;
+      border-radius: 24px;
+      border: 1.5px solid var(--accent);
+      background: var(--paper-bg);
+      padding: 22px;
+      transform: translateY(-18px) scale(0.985);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .anniversary-envelope.is-open .anniversary-sheet {
+      transform: translateY(0) scale(1);
+    }
+
+    @media (min-width: 640px) {
+      .anniversary-sheet {
+        margin: 0 36px 34px;
+        padding: 32px 36px;
+      }
+    }
+
+    .wax-seal {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      border: 1.5px solid var(--accent);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: inset 0 0 0 3px rgba(234, 182, 118, 0.08);
+      transition: transform 0.3s ease, background 0.3s ease, color 0.3s ease;
+    }
+
+    .envelope-card.is-open .wax-seal {
+      background: var(--accent);
+      color: var(--accent-ink);
+      transform: rotate(18deg) scale(1.06);
+    }
+
+    .envelope-card.is-anniversary .wax-seal {
+      background: var(--accent);
+      color: var(--accent-ink);
+      box-shadow: 0 0 18px var(--anniversary-glow);
+    }
+
+    .letter-drawer {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+    }
+
+    .envelope-card.is-open .letter-drawer {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      margin-top: 20px;
+    }
+
+    .letter-drawer-inner {
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .letter-paper {
+      border-radius: 20px;
+      border: 1px solid var(--card-border);
+      background: var(--paper-bg);
+      padding: 20px 22px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    @media (min-width: 640px) {
+      .envelope-card.is-open {
+        padding: 32px 34px;
+      }
+      .letter-paper {
+        padding: 26px 30px;
+      }
+    }
+
+    .you-are-card {
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.02);
+      cursor: pointer;
+      transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .you-are-card:hover,
+    .you-are-card.is-highlighted {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .forest-silhouette {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 150px;
+      pointer-events: none;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body class="pb-36">
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <header class="sticky top-0 z-40 px-4 pt-3">
+    <div class="glass-panel mx-auto flex max-w-6xl items-center justify-between rounded-full px-4 py-2.5 sm:px-6">
+      <a href="index.html" class="font-display flex items-center gap-2.5 text-base font-bold tracking-tight sm:text-lg" style="color: var(--text-main);">
+        <svg class="svg-icon h-6 w-6" style="color: var(--accent);" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3L6.5 11H10L5.5 17.5H18.5L14 11H17.5L12 3Z" />
+          <path d="M12 17.5V21" />
+        </svg>
+        <span>Наш лес</span>
+      </a>
+
+      <nav aria-label="Основная навигация" class="hidden md:block">
+        <ul class="flex items-center gap-1.5 text-sm font-medium">
+          <li><a href="index.html" class="rounded-full px-3.5 py-2 transition hover:opacity-85" style="color: var(--text-muted);">Лес</a></li>
+          <li><a href="book.html" class="rounded-full px-3.5 py-2 transition hover:opacity-85" style="color: var(--text-muted);">Книга</a></li>
+          <li><a href="sleep.html" class="rounded-full px-3.5 py-2 transition hover:opacity-85" style="color: var(--text-muted);">Сон</a></li>
+          <li><a href="timeline.html" class="rounded-full px-3.5 py-2 transition hover:opacity-85" style="color: var(--text-muted);">Тропинка</a></li>
+          <li><a href="eyes.html" class="rounded-full px-3.5 py-2 transition hover:opacity-85" style="color: var(--text-muted);">Наши глаза</a></li>
+          <li>
+            <a href="letters.html" aria-current="page" class="rounded-full px-3.5 py-2 font-semibold" style="background: var(--accent-soft); color: var(--accent);">
+              Почта
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button
+          id="theme-toggle"
+          type="button"
+          class="glass-elevated flex h-10 w-10 items-center justify-center rounded-full transition hover:scale-105"
+          style="color: var(--accent);"
+          aria-label="Переключить тему ночь/утро"
+          title="Переключить тему"
+        ></button>
+
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          class="glass-elevated flex h-10 w-10 items-center justify-center rounded-full md:hidden"
+          style="color: var(--text-main);"
+          aria-expanded="false"
+          aria-controls="mobile-nav-drawer"
+          aria-label="Открыть меню"
+        >
+          <svg class="svg-icon h-5 w-5" viewBox="0 0 24 24">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-nav-drawer" class="glass-elevated mx-auto mt-2 hidden max-w-6xl rounded-3xl p-3 md:hidden">
+      <ul class="flex flex-col gap-1 text-sm font-medium">
+        <li><a href="index.html" class="block rounded-2xl px-4 py-2.5" style="color: var(--text-muted);">Лес</a></li>
+        <li><a href="book.html" class="block rounded-2xl px-4 py-2.5" style="color: var(--text-muted);">Книга</a></li>
+        <li><a href="sleep.html" class="block rounded-2xl px-4 py-2.5" style="color: var(--text-muted);">Сон</a></li>
+        <li><a href="timeline.html" class="block rounded-2xl px-4 py-2.5" style="color: var(--text-muted);">Тропинка</a></li>
+        <li><a href="eyes.html" class="block rounded-2xl px-4 py-2.5" style="color: var(--text-muted);">Наши глаза</a></li>
+        <li><a href="letters.html" class="block rounded-2xl px-4 py-2.5 font-semibold" style="background: var(--accent-soft); color: var(--accent);">Почта</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="relative z-10 mx-auto max-w-6xl px-4 pt-8 sm:px-6 sm:pt-10">
+    <section class="mb-9 text-center">
+      <p class="font-hand mb-1 text-2xl sm:text-3xl" style="color: var(--accent);">
+        конверты с печатью из нашего зимнего леса
+      </p>
+      <h1 class="text-2xl font-bold tracking-tight sm:text-4xl lg:text-[2.65rem]">
+        Лесная почта
+      </h1>
+      <p class="mx-auto mt-3 max-w-2xl text-sm leading-relaxed sm:text-base" style="color: var(--text-muted);">
+        Четыре конверта на разные моменты, особый большой конверт к годовщине с раскрытием и тёплые строки «Ты — это…».
+      </p>
+    </section>
+
+    <section class="mb-10" aria-label="Письма на случай">
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold sm:text-2xl">Письма на случай</h2>
+          <p class="mt-1 text-sm" style="color: var(--text-muted);">
+            Четыре конверта — нажми на любой, чтобы он раскрылся шире.
+          </p>
+        </div>
+
+        <button
+          id="collapse-all-btn"
+          type="button"
+          class="glass-elevated rounded-full px-4 py-2 text-xs font-medium transition hover:opacity-90 sm:text-sm"
+          style="color: var(--text-muted);"
+        >
+          Свернуть все
+        </button>
+      </div>
+
+      <div id="letters-grid" class="grid grid-cols-1 gap-5 md:grid-cols-2"></div>
+    </section>
+
+    <section class="mb-12" aria-label="Конверт на годовщину">
+      <div id="anniversary-envelope" class="anniversary-envelope" data-open="false">
+        <button
+          id="anniversary-toggle-btn"
+          type="button"
+          class="anniversary-trigger"
+          aria-expanded="false"
+          aria-controls="anniversary-letter-sheet"
+        >
+          <div class="anniversary-flap-wrap" aria-hidden="true">
+            <span class="anniversary-ribbon">
+              <svg class="svg-icon h-4 w-4" viewBox="0 0 24 24">
+                <path d="M12 20s-7.5-4.7-7.5-10.5A4.5 4.5 0 0 1 12 6.2a4.5 4.5 0 0 1 7.5 3.3C19.5 15.3 12 20 12 20Z" />
+              </svg>
+              <span>Конверт на годовщину · особый выпуск</span>
+            </span>
+          </div>
+
+          <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div>
+              <div class="font-hand text-2xl sm:text-3xl" style="color: var(--accent);">
+                главный конверт зимнего леса
+              </div>
+              <h2 id="anniversary-title" class="mt-1 text-xl font-bold sm:text-3xl"></h2>
+              <p id="anniversary-preview" class="mt-2 max-w-2xl text-sm leading-relaxed sm:text-base" style="color: var(--text-muted);"></p>
+            </div>
+
+            <div class="flex items-center gap-3 self-start sm:self-center">
+              <span id="anniversary-action-label" class="rounded-full px-4 py-2 text-xs font-semibold sm:text-sm" style="background: var(--accent); color: var(--accent-ink);">
+                Открыть конверт
+              </span>
+              <div class="wax-seal h-12 w-12" aria-hidden="true">
+                <svg class="svg-icon h-6 w-6" viewBox="0 0 24 24">
+                  <path d="M12 4l2.1 4.6L19 9.2l-3.6 3.4.9 4.9L12 15.1l-4.3 2.4.9-4.9L5 9.2l4.9-.6L12 4Z" />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </button>
+
+        <div id="anniversary-letter-sheet" class="anniversary-unfold">
+          <div class="anniversary-unfold-inner">
+            <div id="anniversary-paper-content" class="anniversary-sheet"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="glass-panel rounded-3xl p-6 sm:p-8" aria-label="Раздел Ты это">
+      <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <p class="font-hand text-2xl" style="color: var(--accent);">тихие зарисовки</p>
+          <h2 class="text-xl font-bold sm:text-2xl">Ты — это…</h2>
+          <p class="mt-1 text-sm" style="color: var(--text-muted);">
+            Нажми на любую карточку или выбери случайную, чтобы подсветить тёплую строчку.
+          </p>
+        </div>
+
+        <button
+          id="highlight-you-btn"
+          type="button"
+          class="glass-elevated rounded-full px-4 py-2.5 text-sm font-medium transition hover:scale-[1.02]"
+          style="color: var(--accent); border-color: var(--accent);"
+        >
+          Подсветить случайное
+        </button>
+      </div>
+
+      <div id="you-are-grid" class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"></div>
+
+      <div class="rounded-2xl border px-5 py-4" style="border-color: var(--card-border); background: rgba(255, 255, 255, 0.02);">
+        <div class="text-xs uppercase tracking-wider" style="color: var(--text-muted);">Подсвеченная строчка</div>
+        <p id="you-are-note" class="font-hand mt-1 text-2xl sm:text-[1.75rem]" style="color: var(--accent);">
+          Выбери карточку выше или нажми «Подсветить случайное».
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <svg class="forest-silhouette" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="var(--tree-1)" d="M0,220 L0,160 L35,120 L70,165 L110,95 L155,160 L205,110 L255,175 L310,130 L365,180 L430,105 L485,165 L540,125 L600,185 L665,115 L725,170 L790,100 L850,165 L915,120 L975,180 L1040,95 L1105,160 L1165,125 L1225,175 L1290,105 L1350,165 L1405,130 L1440,165 L1440,220 Z" />
+    <path fill="var(--tree-2)" d="M0,220 L0,190 L50,145 L100,195 L150,130 L210,190 L275,150 L335,200 L405,140 L470,195 L535,155 L610,205 L685,135 L750,195 L820,150 L890,200 L960,140 L1030,195 L1100,155 L1175,200 L1245,135 L1315,190 L1380,150 L1440,190 L1440,220 Z" />
+  </svg>
+
+  <script>
+    const LETTERS_DATA = [
+      {
+        id: 'bad-day',
+        badge: 'Конверт 01',
+        occasion: 'Когда день выдался тяжёлым',
+        title: 'Открой, когда деградация опять сжирает.',
+        preview: 'Если устала, всё раздражает или просто нет сил — загляни внутрь.',
+        paragraphs: [
+          'Привет, киц. Сегодня очевидно очередной день, когда ты считаешь, что отдых = деградация. Но это не так. Солнце, ты самый сильный и целеустремлённый человек, которого я знаю. Ты прекрасно разбираешься в том деле, которое выбрала и горишь им. Это слишком круто и сексуально со стороны, поверь. Очень хочу, чтобы ты помнила одно: я горжусь тобой. Горжусь даже когда не выходит, когда проспала или не смогла заставить себя что-то сделать. Горжусь даже когда тебе может показаться, что не за что. Но всегда есть. Ты переживаешь непростой период и отлично справляешься со всем для своей ситуации. Взлеты и падения бывают, это неизбежно. Даже если иногда сложно заставить себя что-то сделать - это не повод считать себя чмом',
+          'Позвони мне сейчас и я постараюсь помочь или заставить делать то, что нужно.'
+        ],
+        sign: 'мотивирую, твоя коца '
+      },
+      {
+        id: 'prague-nights',
+        badge: 'Конверт 02',
+        occasion: 'Ночи в Праге, когда не спится',
+        title: 'Открой, когда опять засиделась в диписиках, а сна всё нет',
+        preview: 'Маленький фонарик на случай бессонных часов и мыслей в темноте.',
+        paragraphs: [
+          'Доброй ночи, солнце. Не спиться? Давай исправлять. Там в папке сон лежат обеденные мною лисички, которых ты можешь переслушивать сколько душеньке твоей угодно. О чем думаешь? Завтра рано вставать? Хорошо ли прошел день сегодня?',
+          'Напиши или позвони - скорее всего я так же лежу с бессонницей и мыслями о тебе. Постараюсь дать ещё порцию каких-то балакалок на ночь или просто в процессе разговора начнёшь отключаться'
+        ],
+        sign: 'доброй ночи, солнце'
+      },
+      {
+        id: 'distance',
+        badge: 'Конверт 03',
+        occasion: 'Когда расстояние чувствуется сильнее',
+        title: 'Открой, когда мы опять молчим после тяжёлого разговора или микро ссоры',
+        preview: 'Про карту, часовые пояса и то, что настоящее не теряется.',
+        paragraphs: [
+          'Привет, киця. Я люблю тебя. Люблю бескорыстно и ненасытно. Мне постоянно тебя не хватает и я очень чувствую, когда тебе плохо. Мне не всегда приятно не слышать в ответ на свои вопросы ответов, но ты имеешь право побыть наедине со своими мыслями. Что мы делаем? Опять сидим в мите и молчим уже второй час? Нам определенно пора избавляться от этой дурацкий привычки, которая бьёт по нам обоим. Скажи что я дура да хахахаха. Хочу чтобы ты помнила, что даже когда у нас не всё хорошо - я рядом и продолжаю любить тебя. Сейчас такое время, когда всё идёт по пизде. И единственное, что всё ещё держит меня на плаву - ты',
+          'Пни меня чем-то и заставь поговорить как взрослые люди'
+        ],
+        sign: 'даже молча, твоя я'
+      },
+      {
+        id: 'smile-laughs',
+        badge: 'Конверт 04',
+        occasion: 'Чтобы улыбнуться и вспомнить шутки',
+        title: 'Открой когда кажется, что будущего нет',
+        preview: 'Напоминание о наших смешных моментах, внутренних приколах и лисичках.',
+        paragraphs: [
+          'Ой привет солнце. Ну что, давай помечтаем? Мне так нравится представлять то, что может случиться, если всё получится. Если ничего не выйдет там и мечтать не надо, всё на поверхности. Иногда очень сложно убеждать себя в том, что всё "будет хорошо", но такие мечталки помогают ненадолго забыться и дать себе время. Представляю наш дом, наших котов и собаку. На самом деле это можно размусоливать долго, но главное всегда одно - быть рядом с тобой. Иметь возможность засыпать и просыпаться вместе, готовить завтраки и ужины. После тяжёлого дня разрыдаться на коленях или послать всех нахуй. Иметь рядом человека, который в очередную ночь за учебой принесет кофе и уложит на кровать. Кто будет встречать с пробежки утром и называть больной, раз встала так рано только ради этого.Хочу чтобы наши планы переплетались. Что поесть, когда пойти в магазин и снять показания счётчиков. Разделять даже такие мелочи жизни. ',
+          'Напиши мне и помечтаем вместе. Это можно обговаривать бесконечно. Естественно пока это просто мечты, но согласись, они предают надежды и задают четкие цели'
+        ],
+        sign: 'твоя хихикалка'
+      }
+    ];
+
+    const ANNIVERSARY_LETTER = {
+      title: 'Письмо к нашей годовщине в зимнем лесу',
+      preview: 'Большой конверт с золотой печатью — нажми, чтобы откинуть клапан и развернуть письмо к годовщине.',
+      paragraphs: [
+        'С годовщиной, киц.',
+        'Так долго думала, с чего мне начать это письмо. Всегда мечтала, что буду писать его на бумаге, но это самое оригинальное, что я смогла придумать. Буду наверное просто писать что думаю, там будет правильнее и честнее.',
+        'Сижу делаю этот сайт, на дворе уже утро, а я так и не ложилась. Думала о тебе всё это время, пересматривала фотки, переписки, голосовые. Не рай ли это?',
+        'Ностальгия убивает. Я умираю от тактильного голода. Хочется касаться тебя, обнимать, держать за руку в общественных местах и на мероприятиях. Звать с собой на все авантюры и когда никто не видит - целовать. Я уже забываю, каковы эти поцелуи на вкус и храню эти воспоминания где-то там, в голове. Очень хочу полежать с тобой рядом, пока засыпаю и сидеть закинув твои ноги на собственные где-то в парке под воувоувоу.',
+        'Казалось бы, совсем недавно все опции были доступны, а сейчас это ощущается как какое-то нахождение. То, что я сама придумала или приснилось. Хотя буквлаьно недавно видела тебя чаще, чем собственно семью и не жалела об этом ни на грамм.',
+        'Спасибо тебе за этот год. Он выдался такой сумбурный, запутанный и откровенно говоря хуёвый. Но я вижу как мы выросли. Как выросли наши взаимоотношения. Как мы стали больше говорить, меньше скрывать и более открыто себя вести. Надеюсь в скором времени и в жизни у ас будет возможность преодолеть определенные рамки, которые были до. Всё это в основном случилось и благодаря тебе.',
+        'Ты самое светлое и самое тёплое, что со мной когда либо случалось и я не устану это повторять. Никогда не было ситуации, в которой я готова рухнуть в ноги человеку, стоит ему кинуть на меня взгляд своих зелёных глаз. Никогда не было такого сильного желания потребовать и зацеловать кого-то. С тобой было всё впервые.',
+        'Первая влюбленность, первые нормальные ухаживания, свидания. Первый поцелуй, первое знакомство с родителями партнёра. Первые цветы, подаренные любимым человеком и фактически первые адекватные отношения ин риал лайв. Я рада разделять все эти чувства и учиться именно с тобой, потому что это не страшно. Не страшно быть не идеальной, не страшно быть какой-то не такой.',
+        'Ты придёшь мне такой уверенности, которой я не испытывала никогда. Такой поддержки и любви я ещё не получала в свой адрес, за что тоже хочу тебя отблагодарить и надеюсь будет возможность показать эту благодарность более наглядно.',
+        'Ты самая прекрасная и самая сильная девочка. У меня лучшая девушка на свете и спорить со мной об этом будет очень трудно. Я знаю что сейчас сложно, солнце, прекрасно знаю. Кажется, что всё просто летит к чертям и выхода нет. Но пока твои глаза смотрят на меня ТАК я знаю, что выход будет обязательно',
+        'Пожалуйста, давай никогда не потеряемся. Я слишком дорожу тобой. Вся жизнь и всё, что меня окружает - ты. Почти вес украшения, всё что находится на столе, одежда, косметика, духи, выпечка, стиль и даже цвет волос - всё напоминает о тебе. Хочу вечно упоминать тебя в диалогах. Иногда ощущение, что вот ты, идёшь рядом со мной и я при тебе рассказываю очередную нашу забавную совместную историю. Всё связано с тобой, моя жизнь буквлаьно переплетена. Может это и странно, но мне нравится окружать себя любимым. Так проще жить и это даёт опору.',
+        'Спасибо тебе за этот ахуительно прекрасный год, киц. Мы пережили столько дерьма и надеюсь вторую годовщину будем встречать в куда более красочных обстоятельствах. Я рядом и всегда буду. С новым годом!!'
+      ],
+      sign: 'твоя и т.д., люблю тебя, моя котость'
+    };
+
+    const YOU_ARE_ITEMS = [
+      {
+        title: 'Ты — это тёплый фонарь',
+        desc: 'Свет, который согревает в сумерках и помогает не сбиться с тропинки.',
+        note: 'Свет, к которому всегда хочется выйти из зимней метели.'
+      },
+      {
+        title: 'Ты — это редкое совпадение',
+        desc: 'Умение понимать с полуслова, чувствовать настроение и говорить по-настоящему.',
+        note: 'Свой человек, с которым легко дышится.'
+      },
+      {
+        title: 'Ты — это живая история',
+        desc: 'Самая важная глава в нашей книге, к которой хочется возвращаться снова.',
+        note: 'Страница, которую хочется перечитывать бережно и долго.'
+      },
+      {
+        title: 'Ты — это тихий уют',
+        desc: 'Пространство без масок и суеты, где можно быть любой.',
+        note: 'Место, где всегда спокойно и тепло.'
+      }
+    ];
+
+    const THEME_STORAGE_KEY = 'winter-forest-theme';
+    const openLetterIds = new Set();
+    let isAnniversaryOpen = false;
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function applyTheme(theme) {
+      const normalized = theme === 'morning' ? 'morning' : 'night';
+      document.documentElement.setAttribute('data-theme', normalized);
+      localStorage.setItem(THEME_STORAGE_KEY, normalized);
+
+      const btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      if (normalized === 'night') {
+        btn.innerHTML = `<svg class="svg-icon h-5 w-5" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-6.3" />
+        </svg>`;
+      } else {
+        btn.innerHTML = `<svg class="svg-icon h-5 w-5" viewBox="0 0 24 24">
+          <path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8a8.5 8.5 0 1 0 11.4 11.4Z" />
+        </svg>`;
+      }
+    }
+
+    function initSnowCanvas() {
+      const canvas = document.getElementById('snow-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let w = (canvas.width = window.innerWidth);
+      let h = (canvas.height = window.innerHeight);
+
+      const count = Math.min(70, Math.max(30, Math.floor((w * h) / 28000)));
+      const flakes = Array.from({ length: count }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 1.2 + Math.random() * 2.3,
+        vy: 0.45 + Math.random() * 0.8,
+        vx: -0.25 + Math.random() * 0.5,
+        drift: Math.random() * Math.PI * 2,
+      }));
+
+      window.addEventListener('resize', () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }, { passive: true });
+
+      function tick() {
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--snow-color').trim() || 'rgba(255,255,255,0.75)';
+        for (const f of flakes) {
+          f.drift += 0.012;
+          f.x += f.vx + Math.sin(f.drift) * 0.25;
+          f.y += f.vy;
+          if (f.y > h + 8) { f.y = -8; f.x = Math.random() * w; }
+          if (f.x > w + 8) f.x = -8;
+          if (f.x < -8) f.x = w + 8;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function renderLetters() {
+      const grid = document.getElementById('letters-grid');
+      if (!grid) return;
+
+      grid.innerHTML = LETTERS_DATA.map((letter) => {
+        const isOpen = openLetterIds.has(letter.id);
+        const openClass = isOpen ? 'is-open' : '';
+
+        const paragraphsHtml = letter.paragraphs
+          .map((p) => `<p class="text-sm leading-relaxed sm:text-base" style="color: var(--text-main);">${escapeHtml(p)}</p>`)
+          .join('');
+
+        return `
+          <article
+            class="envelope-card ${openClass}"
+            data-letter-id="${escapeHtml(letter.id)}"
+            tabindex="0"
+            role="button"
+            aria-expanded="${isOpen}"
+          >
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span
+                    class="inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-xs font-semibold"
+                    style="background: var(--accent-soft); color: var(--accent);"
+                  >
+                    ${escapeHtml(letter.badge)}
+                  </span>
+                  <span class="text-xs" style="color: var(--text-muted);">${escapeHtml(letter.occasion)}</span>
+                </div>
+
+                <h3 class="mt-2.5 text-lg font-bold leading-snug sm:text-xl">
+                  ${escapeHtml(letter.title)}
+                </h3>
+
+                <p class="mt-1.5 text-sm leading-relaxed" style="color: var(--text-muted);">
+                  ${escapeHtml(letter.preview)}
+                </p>
+              </div>
+
+              <div class="wax-seal" aria-hidden="true">
+                <svg class="svg-icon h-5 w-5" viewBox="0 0 24 24">
+                  <rect x="3" y="5" width="18" height="14" rx="2.5" />
+                  <path d="M3.8 6.5L12 13l8.2-6.5" />
+                </svg>
+              </div>
+            </div>
+
+            <div class="mt-4 flex items-center justify-between text-xs font-medium" style="color: var(--accent);">
+              <span>${isOpen ? 'Нажми, чтобы сложить конверт' : 'Нажми, чтобы раскрыть конверт'}</span>
+              <span>${isOpen ? '↑ свернуть' : '↓ открыть'}</span>
+            </div>
+
+            <div class="letter-drawer">
+              <div class="letter-drawer-inner">
+                <div class="letter-paper">
+                  <div class="space-y-3.5">
+                    ${paragraphsHtml}
+                  </div>
+                  <div class="font-hand mt-5 text-right text-2xl sm:text-[1.75rem]" style="color: var(--accent);">
+                    ${escapeHtml(letter.sign)}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.envelope-card').forEach((card) => {
+        const id = card.dataset.letterId;
+        const toggle = () => {
+          if (!id) return;
+          if (openLetterIds.has(id)) {
+            openLetterIds.delete(id);
+          } else {
+            openLetterIds.add(id);
+          }
+          renderLetters();
+        };
+
+        card.addEventListener('click', toggle);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggle();
+          }
+        });
+      });
+    }
+
+    function renderAnniversaryEnvelope() {
+      const box = document.getElementById('anniversary-envelope');
+      const btn = document.getElementById('anniversary-toggle-btn');
+      const titleEl = document.getElementById('anniversary-title');
+      const previewEl = document.getElementById('anniversary-preview');
+      const actionEl = document.getElementById('anniversary-action-label');
+      const paperEl = document.getElementById('anniversary-paper-content');
+      if (!box || !btn || !titleEl || !previewEl || !actionEl || !paperEl) return;
+
+      box.classList.toggle('is-open', isAnniversaryOpen);
+      btn.setAttribute('aria-expanded', String(isAnniversaryOpen));
+
+      titleEl.textContent = ANNIVERSARY_LETTER.title;
+      previewEl.textContent = ANNIVERSARY_LETTER.preview;
+      actionEl.textContent = isAnniversaryOpen ? 'Сложить конверт' : 'Открыть конверт';
+
+      const paragraphsHtml = ANNIVERSARY_LETTER.paragraphs
+        .map((p) => `<p class="text-sm leading-relaxed sm:text-base" style="color: var(--text-main);">${escapeHtml(p)}</p>`)
+        .join('');
+
+      paperEl.innerHTML = `
+        <div class="mb-4 flex items-center justify-between border-b pb-3 text-xs" style="border-color: var(--card-border); color: var(--text-muted);">
+          <span class="font-semibold" style="color: var(--accent);">Письмо к годовщине</span>
+          <span>наш зимний лес</span>
+        </div>
+        <div class="space-y-4">
+          ${paragraphsHtml}
+        </div>
+        <div class="font-hand mt-6 text-right text-2xl sm:text-3xl" style="color: var(--accent);">
+          ${escapeHtml(ANNIVERSARY_LETTER.sign)}
+        </div>
+      `;
+    }
+
+    function renderYouAre() {
+      const grid = document.getElementById('you-are-grid');
+      const noteEl = document.getElementById('you-are-note');
+      if (!grid) return;
+
+      grid.innerHTML = YOU_ARE_ITEMS.map((item, idx) => `
+        <article class="you-are-card" data-you-idx="${idx}" tabindex="0" role="button">
+          <h3 class="text-base font-bold" style="color: var(--accent);">${escapeHtml(item.title)}</h3>
+          <p class="mt-2 text-sm leading-relaxed" style="color: var(--text-main);">${escapeHtml(item.desc)}</p>
+        </article>
+      `).join('');
+
+      const cards = grid.querySelectorAll('.you-are-card');
+      let currentIdx = -1;
+
+      const selectCard = (idx) => {
+        currentIdx = idx;
+        cards.forEach((c, i) => c.classList.toggle('is-highlighted', i === idx));
+        if (noteEl && YOU_ARE_ITEMS[idx]) {
+          noteEl.textContent = YOU_ARE_ITEMS[idx].note;
+        }
+      };
+
+      cards.forEach((card, idx) => {
+        card.addEventListener('click', () => selectCard(idx));
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectCard(idx);
+          }
+        });
+      });
+
+      document.getElementById('highlight-you-btn')?.addEventListener('click', () => {
+        if (!YOU_ARE_ITEMS.length) return;
+        let next = Math.floor(Math.random() * YOU_ARE_ITEMS.length);
+        if (next === currentIdx && YOU_ARE_ITEMS.length > 1) {
+          next = (next + 1) % YOU_ARE_ITEMS.length;
+        }
+        selectCard(next);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      applyTheme(localStorage.getItem(THEME_STORAGE_KEY) || 'night');
+
+      document.getElementById('theme-toggle')?.addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme') || 'night';
+        applyTheme(cur === 'night' ? 'morning' : 'night');
+      });
+
+      const mobileBtn = document.getElementById('mobile-menu-btn');
+      const mobileDrawer = document.getElementById('mobile-nav-drawer');
+      mobileBtn?.addEventListener('click', () => {
+        const expanded = mobileBtn.getAttribute('aria-expanded') === 'true';
+        mobileBtn.setAttribute('aria-expanded', String(!expanded));
+        mobileDrawer?.classList.toggle('hidden');
+      });
+
+      document.getElementById('collapse-all-btn')?.addEventListener('click', () => {
+        openLetterIds.clear();
+        isAnniversaryOpen = false;
+        renderLetters();
+        renderAnniversaryEnvelope();
+      });
+
+      document.getElementById('anniversary-toggle-btn')?.addEventListener('click', () => {
+        isAnniversaryOpen = !isAnniversaryOpen;
+        renderAnniversaryEnvelope();
+      });
+
+      initSnowCanvas();
+      renderLetters();
+      renderAnniversaryEnvelope();
+      renderYouAre();
+    });
+  </script>
+</body>
+</html>
+
+

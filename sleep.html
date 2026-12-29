@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Не спится? · Наш зимний лес</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .page-header {
+      text-align: center;
+      margin-bottom: 34px;
+    }
+
+    .page-header h1 {
+      font-family: 'Comfortaa', 'Rubik', sans-serif;
+      font-size: clamp(1.85rem, 4vw, 2.7rem);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .page-header p {
+      color: var(--text-muted);
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    .sleep-grid {
+      display: grid;
+      gap: 24px;
+    }
+
+    .sleep-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 26px;
+      padding: 28px 24px;
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow);
+    }
+
+    .sleep-card h2 {
+      font-family: 'Comfortaa', 'Rubik', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sleep-desc {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 20px;
+    }
+
+    /* Радиорубка и таймер сна */
+    .timer-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .timer-label {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .timer-chip {
+      background: var(--bg-top);
+      color: var(--text-muted);
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-family: 'Rubik', sans-serif;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    [data-theme="morning"] .timer-chip {
+      background: rgba(255, 255, 255, 0.8);
+    }
+
+    .timer-chip.active,
+    .timer-chip:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .timer-countdown {
+      font-size: 0.85rem;
+      color: var(--accent);
+      font-weight: 500;
+      margin-left: auto;
+    }
+
+    .tracks-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .track-item {
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 16px 18px;
+      background: rgba(255, 255, 255, 0.02);
+      transition: border-color 0.25s ease;
+    }
+
+    .track-item.playing {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .track-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .track-title {
+      font-family: 'Comfortaa', 'Rubik', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .track-duration {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .track-transcript {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    .track-audio {
+      width: 100%;
+      height: 36px;
+      accent-color: var(--accent);
+    }
+
+    /* Дыхательный фонарик 4-7-8 */
+    .breath-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 16px 10px 8px;
+    }
+
+    .lantern-stage {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+
+    .breath-orb {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(230, 173, 99, 0.42) 0%, rgba(230, 173, 99, 0.12) 65%, transparent 100%);
+      border: 1.5px solid var(--accent);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 1s ease-in-out, box-shadow 1s ease-in-out, background 1s ease-in-out;
+      box-shadow: 0 0 28px rgba(230, 173, 99, 0.25);
+    }
+
+    .breath-orb.inhale {
+      transform: scale(1.48);
+      box-shadow: 0 0 46px rgba(230, 173, 99, 0.45);
+    }
+
+    .breath-orb.hold {
+      transform: scale(1.48);
+      box-shadow: 0 0 54px rgba(230, 173, 99, 0.55);
+    }
+
+    .breath-orb.exhale {
+      transform: scale(1);
+      box-shadow: 0 0 20px rgba(230, 173, 99, 0.18);
+    }
+
+    .breath-phase {
+      font-family: 'Comfortaa', 'Rubik', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .breath-sec {
+      font-size: 0.9rem;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    /* Кнопка «Я всё ещё не сплю» */
+    .awake-box {
+      text-align: center;
+    }
+
+    .awake-message {
+      margin-top: 18px;
+      padding: 18px 20px;
+      border-radius: 18px;
+      border: 1px solid var(--card-border);
+      background: rgba(255, 255, 255, 0.03);
+      font-family: 'Caveat', cursive;
+      font-size: 1.55rem;
+      color: var(--accent);
+      line-height: 1.35;
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow-canvas"></canvas>
+
+  <header class="navbar">
+    <a href="index.html" class="nav-brand">
+      <svg class="svg-icon svg-icon-md" viewBox="0 0 24 24">
+        <path d="M12 3L6.5 11H10L5.5 17.5H18.5L14 11H17.5L12 3Z"/>
+        <path d="M12 17.5V21"/>
+      </svg>
+      <span>Наш лес</span>
+    </a>
+
+    <nav>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="index.html">Лес</a></li>
+        <li><a href="book.html">Книга</a></li>
+        <li><a href="sleep.html" class="active">Сон</a></li>
+        <li><a href="timeline.html">Тропинка</a></li>
+		<li><a href="eyes.html">Наши глаза</a>
+        <li><a href="letters.html">Почта</a></li>
+      </ul>
+    </nav>
+
+    <div class="nav-actions">
+      <button id="theme-toggle" class="icon-btn" type="button"></button>
+      <button id="burger-btn" class="burger-btn" type="button" aria-label="Меню">
+        <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24">
+          <path d="M4 7h16M4 12h16M4 17h16"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <h1>Уголок «Не спится?»</h1>
+      <p>Всё по твоему заказу, киц. Я не могу быть рядом в такие ночи, но часть себя отдам</p>
+    </div>
+
+    <div class="sleep-grid">
+      <!-- 1. Лисья радиорубка -->
+      <section class="sleep-card">
+        <h2>
+          <svg class="svg-icon svg-icon-md" viewBox="0 0 24 24">
+            <path d="M5 6l3 4 4-1.5L16 10l3-4v7.5a6.5 6.5 0 0 1-14 0V6Z"/>
+            <circle cx="9.5" cy="13" r="1"/>
+            <circle cx="14.5" cy="13" r="1"/>
+          </svg>
+          <span>Лисья радиорубка</span>
+        </h2>
+        <p class="sleep-desc">
+          Короткие записи про лисичек, как ты и просила <code>audio/</code>.
+        </p>
+
+        <div class="timer-bar">
+          <span class="timer-label">Таймер сна:</span>
+          <button class="timer-chip active" data-minutes="0" type="button">До конца трека</button>
+          <button class="timer-chip" data-minutes="5" type="button">5 мин</button>
+          <button class="timer-chip" data-minutes="10" type="button">10 мин</button>
+          <span id="sleep-timer-status" class="timer-countdown"></span>
+        </div>
+
+        <div id="tracks-list" class="tracks-list"></div>
+      </section>
+
+      <!-- 2. Дыхательный фонарик 4-7-8 -->
+      <section class="sleep-card">
+        <h2>
+          <svg class="svg-icon svg-icon-md" viewBox="0 0 24 24">
+            <path d="M9 6h6l1.5 4v6.5a2.5 2.5 0 0 1-2.5 2.5h-4a2.5 2.5 0 0 1-2.5-2.5V10L9 6Z"/>
+            <path d="M10 6V4.5a2 2 0 0 1 4 0V6"/>
+            <circle cx="12" cy="13.5" r="2"/>
+          </svg>
+          <span>Дыхательный фонарик 4–7–8</span>
+        </h2>
+        <p class="sleep-desc">
+          Следи за мягким светом фонарика: вдох на 4 счёта, задержка на 7 и долгий выдох на 8.
+        </p>
+
+        <div class="breath-box">
+          <div class="lantern-stage">
+            <div id="breath-orb" class="breath-orb">
+              <div id="breath-phase" class="breath-phase">Готова</div>
+              <div id="breath-sec" class="breath-sec">4 · 7 · 8</div>
+            </div>
+          </div>
+          <button id="breath-toggle-btn" class="btn-primary" type="button">Запустить фонарик</button>
+        </div>
+      </section>
+
+      <!-- 3. Кнопка «Я всё ещё не сплю» -->
+      <section class="sleep-card awake-box">
+        <h2>
+          <svg class="svg-icon svg-icon-md" viewBox="0 0 24 24">
+            <path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8a8.5 8.5 0 1 0 11.4 11.4Z"/>
+          </svg>
+          <span>Если сна всё нет</span>
+        </h2>
+        <p class="sleep-desc">
+          Без нравоучений и советов — просто спокойное слово из леса.
+        </p>
+
+        <button id="still-awake-btn" class="btn-secondary" type="button">Я всё ещё не сплю</button>
+        <div id="awake-message" class="awake-message">
+          Нажми кнопку, если хочется услышать что-нибудь тихое и тёплое.
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <svg class="forest-silhouette" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="var(--tree-1)" d="M0,220 L0,160 L35,120 L70,165 L110,95 L155,160 L205,110 L255,175 L310,130 L365,180 L430,105 L485,165 L540,125 L600,185 L665,115 L725,170 L790,100 L850,165 L915,120 L975,180 L1040,95 L1105,160 L1165,125 L1225,175 L1290,105 L1350,165 L1405,130 L1440,165 L1440,220 Z"/>
+    <path fill="var(--tree-2)" d="M0,220 L0,190 L50,145 L100,195 L150,130 L210,190 L275,150 L335,200 L405,140 L470,195 L535,155 L610,205 L685,135 L750,195 L820,150 L890,200 L960,140 L1030,195 L1100,155 L1175,200 L1245,135 L1315,190 L1380,150 L1440,190 L1440,220 Z"/>
+  </svg>
+
+  <script src="app.js"></script>
+  <script>
+    // --- 1. Лисья радиорубка (замени названия, длительность и пути к MP3 на свои) ---
+    const foxTracks = [
+      {
+        title: 'Выпуск 01 · Как лисички слышат под снегом',
+        duration: '~30 сек',
+        src: 'audio/fox-01.m4a',
+        transcript: 'лисы умеют определять добычу под плотным снегом по тихому звуку.'
+      },
+      {
+        title: 'Выпуск 02 · Зачем лисе пушистый хвост зимой',
+        duration: '~35 сек',
+        src: 'audio/fox-02.m4a',
+        transcript: ' хвост служит им одеялом и балансиром на зимних тропинках.'
+      },
+      {
+        title: 'Выпуск 03 · Тихие ночные привычки',
+        duration: '~30 сек',
+        src: 'audio/fox-03.m4a',
+        transcript: 'короткая история о том, как спокойно бывает в зимнем лесу.'
+      },
+      {
+        title: 'Выпуск 04 · Рыжий след на свежем снегу',
+        duration: '~40 сек',
+        src: 'audio/fox-04.m4a',
+        transcript: ' ещё один факт про лисичек перед сном.'
+      },
+      {
+        title: 'Выпуск 05 · Сон под елями',
+        duration: '~30 сек',
+        src: 'audio/fox-05.m4a',
+        transcript: ' завершающий спокойный выпуск на ночь.'
+      }
+    ];
+
+    let sleepTimerInterval = null;
+    let fadeOutInterval = null;
+    let selectedMinutes = 0;
+
+    function renderTracks() {
+      const container = document.getElementById('tracks-list');
+      container.innerHTML = foxTracks.map((t, idx) => `
+        <div class="track-item" id="track-item-${idx}">
+          <div class="track-top">
+            <div class="track-title">${escapeHtml(t.title)}</div>
+            <div class="track-duration">${escapeHtml(t.duration)}</div>
+          </div>
+          <div class="track-transcript">${escapeHtml(t.transcript)}</div>
+          <audio class="track-audio" controls preload="none" src="${escapeHtml(t.src)}" data-idx="${idx}"></audio>
+        </div>
+      `).join('');
+
+      const audios = container.querySelectorAll('.track-audio');
+      audios.forEach(audio => {
+        audio.addEventListener('play', () => {
+          audios.forEach(other => {
+            if (other !== audio) {
+              other.pause();
+              other.currentTime = 0;
+            }
+          });
+          container.querySelectorAll('.track-item').forEach(el => el.classList.remove('playing'));
+          audio.closest('.track-item').classList.add('playing');
+          audio.volume = 1;
+
+          if (selectedMinutes > 0) {
+            startSleepCountdown(selectedMinutes * 60, audio);
+          }
+        });
+
+        audio.addEventListener('pause', () => {
+          audio.closest('.track-item').classList.remove('playing');
+        });
+      });
+    }
+
+    function startSleepCountdown(totalSeconds, activeAudio) {
+      clearInterval(sleepTimerInterval);
+      clearInterval(fadeOutInterval);
+      const statusEl = document.getElementById('sleep-timer-status');
+      let remaining = totalSeconds;
+
+      const updateLabel = () => {
+        const mins = Math.floor(remaining / 60);
+        const secs = remaining % 60;
+        statusEl.textContent = `Затухание через ${mins}:${String(secs).padStart(2, '0')}`;
+      };
+      updateLabel();
+
+      sleepTimerInterval = setInterval(() => {
+        remaining--;
+        if (remaining <= 0) {
+          clearInterval(sleepTimerInterval);
+          statusEl.textContent = 'Звук плавно затихает…';
+          fadeOutAudio(activeAudio);
+        } else {
+          updateLabel();
+        }
+      }, 1000);
+    }
+
+    function fadeOutAudio(audio) {
+      if (!audio || audio.paused) return;
+      clearInterval(fadeOutInterval);
+      fadeOutInterval = setInterval(() => {
+        if (audio.volume > 0.05) {
+          audio.volume = Math.max(0, +(audio.volume - 0.05).toFixed(2));
+        } else {
+          clearInterval(fadeOutInterval);
+          audio.pause();
+          audio.volume = 1;
+          document.getElementById('sleep-timer-status').textContent = '';
+        }
+      }, 250);
+    }
+
+    // --- 2. Дыхательный фонарик 4-7-8 ---
+    let breathTimer = null;
+    let isBreathing = false;
+
+    function toggleBreathing() {
+      const btn = document.getElementById('breath-toggle-btn');
+      const orb = document.getElementById('breath-orb');
+      const phaseEl = document.getElementById('breath-phase');
+      const secEl = document.getElementById('breath-sec');
+
+      if (isBreathing) {
+        clearInterval(breathTimer);
+        isBreathing = false;
+        btn.textContent = 'Запустить фонарик';
+        orb.className = 'breath-orb';
+        phaseEl.textContent = 'Пауза';
+        secEl.textContent = '4 · 7 · 8';
+        return;
+      }
+
+      isBreathing = true;
+      btn.textContent = 'Остановить фонарик';
+
+      const steps = [
+        { name: 'Вдох…', seconds: 4, cls: 'inhale' },
+        { name: 'Задержи…', seconds: 7, cls: 'hold' },
+        { name: 'Выдох…', seconds: 8, cls: 'exhale' }
+      ];
+
+      let stepIndex = 0;
+      let count = steps[0].seconds;
+
+      const applyStep = () => {
+        const s = steps[stepIndex];
+        orb.className = `breath-orb ${s.cls}`;
+        phaseEl.textContent = s.name;
+        secEl.textContent = String(count);
+      };
+
+      applyStep();
+
+      breathTimer = setInterval(() => {
+        count--;
+        if (count <= 0) {
+          stepIndex = (stepIndex + 1) % steps.length;
+          count = steps[stepIndex].seconds;
+          applyStep();
+        } else {
+          secEl.textContent = String(count);
+        }
+      }, 1000);
+    }
+
+    // --- 3. Кнопка «Я всё ещё не сплю» ---
+    const awakeMessages = [
+      'Если не уснёшь — просто полежим мысленно в нашем лесу, завтра разберёмся.',
+      'Ничего страшного, что сон сегодня задерживается. Я рядом.',
+      'В нашем зимнем лесу никуда не нужно спешить даже ночью.',
+      'Просто выдохни. Тёплый свет фонарика никуда не пропадёт до утра.',
+      'Даже если ты смотришь в потолок в Праге — я всё равно мысленно рядом.'
+    ];
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderTracks();
+
+      document.querySelectorAll('.timer-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          document.querySelectorAll('.timer-chip').forEach(c => c.classList.remove('active'));
+          chip.classList.add('active');
+          selectedMinutes = parseInt(chip.dataset.minutes, 10) || 0;
+          clearInterval(sleepTimerInterval);
+          clearInterval(fadeOutInterval);
+          document.getElementById('sleep-timer-status').textContent =
+            selectedMinutes > 0 ? `Выбрано: ${selectedMinutes} мин` : '';
+        });
+      });
+
+      document.getElementById('breath-toggle-btn').addEventListener('click', toggleBreathing);
+
+      let lastMsgIdx = -1;
+      document.getElementById('still-awake-btn').addEventListener('click', () => {
+        let idx = Math.floor(Math.random() * awakeMessages.length);
+        if (idx === lastMsgIdx) idx = (idx + 1) % awakeMessages.length;
+        lastMsgIdx = idx;
+        document.getElementById('awake-message').textContent = awakeMessages[idx];
+      });
+    });
+  </script>
+</body>
+</html>

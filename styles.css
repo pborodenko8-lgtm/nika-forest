@@ -1,0 +1,1233 @@
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Comfortaa:wght@500;600;700&family=Rubik:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap');
+
+/* Единая дизайн-система «Наш зимний лес» для всех страниц */
+:root,
+[data-theme="night"] {
+  --bg-top: #142b37;
+  --bg-mid: #1c3b4a;
+  --bg-bottom: #254c5e;
+  --text-main: #f4efe6;
+  --text-muted: #c2d4dc;
+  --accent: #eab676;
+  --accent-strong: #f2c48a;
+  --accent-ink: #141e24;
+  --accent-soft: rgba(234, 182, 118, 0.17);
+  --anniversary-glow: rgba(246, 194, 112, 0.34);
+  --card-bg: rgba(20, 43, 55, 0.72);
+  --card-elevated: rgba(26, 54, 68, 0.9);
+  --paper-bg: rgba(29, 58, 72, 0.96);
+  --card-border: rgba(234, 182, 118, 0.24);
+  --nav-bg: rgba(16, 35, 45, 0.82);
+  --forest-ground: #16303d;
+  --island-top: #204354;
+  --island-rim: #36687e;
+  --island-depth: #0e1e27;
+  --trail-color: rgba(234, 182, 118, 0.62);
+  --trail-glow: rgba(234, 182, 118, 0.24);
+  --tree-1: #0b1c24;
+  --tree-2: #061116;
+  --snow-color: rgba(244, 249, 252, 0.88);
+  --icon-stroke: #eab676;
+  --shadow: 0 18px 42px rgba(4, 14, 20, 0.32);
+}
+
+[data-theme="morning"] {
+  --bg-top: #e6f1f6;
+  --bg-mid: #f2f7f9;
+  --bg-bottom: #fbf5ec;
+  --text-main: #1f333b;
+  --text-muted: #526d78;
+  --accent: #c97b2b;
+  --accent-strong: #b4691e;
+  --accent-ink: #fffaf2;
+  --accent-soft: rgba(201, 123, 43, 0.16);
+  --anniversary-glow: rgba(214, 136, 42, 0.28);
+  --card-bg: rgba(255, 253, 249, 0.82);
+  --card-elevated: rgba(255, 254, 251, 0.95);
+  --paper-bg: rgba(255, 254, 252, 0.99);
+  --card-border: rgba(45, 76, 92, 0.18);
+  --nav-bg: rgba(249, 245, 238, 0.88);
+  --forest-ground: #dcebf2;
+  --island-top: #f8fbfd;
+  --island-rim: #b8d3e0;
+  --island-depth: #93b5c6;
+  --trail-color: rgba(201, 123, 43, 0.58);
+  --trail-glow: rgba(201, 123, 43, 0.2);
+  --tree-1: #94b7c7;
+  --tree-2: #6f99ad;
+  --snow-color: rgba(255, 255, 255, 0.92);
+  --icon-stroke: #c97b2b;
+  --shadow: 0 15px 34px rgba(35, 55, 62, 0.11);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  min-height: 100%;
+  font-family: 'Rubik', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--text-main) !important;
+  background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 54%, var(--bg-bottom) 100%) !important;
+  background-attachment: fixed !important;
+  transition: background 0.5s ease, color 0.35s ease;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.6;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: 'Comfortaa', 'Rubik', sans-serif;
+}
+
+.font-hand {
+  font-family: 'Caveat', cursive;
+}
+
+/* Единый аккуратный размер и стиль векторных иконок */
+.svg-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  stroke: var(--icon-stroke);
+  fill: none;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.svg-icon-sm {
+  width: 17px;
+  height: 17px;
+}
+
+.svg-icon-md {
+  width: 24px;
+  height: 24px;
+}
+
+.svg-icon-lg {
+  width: 34px;
+  height: 34px;
+}
+
+/* Канвас со снегом */
+#snow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* Силуэты леса снизу */
+.forest-silhouette {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 150px;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.95;
+  transition: opacity 0.4s ease;
+}
+
+/* Стеклянные поверхности */
+.glass-panel {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--shadow);
+}
+
+.glass-elevated {
+  background: var(--card-elevated);
+  border: 1px solid var(--card-border);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--shadow);
+}
+
+/* Единая капсульная навигация поверх любых стилей в HTML */
+header.site-header,
+header:has(.navbar),
+header:has(.top-capsule),
+nav.navbar {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 100 !important;
+  padding: 16px 16px 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.navbar,
+.top-capsule {
+  max-width: 1120px !important;
+  margin: 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+  padding: 10px 22px !important;
+  border-radius: 999px !important;
+  background: var(--nav-bg) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border: 1px solid var(--card-border) !important;
+  box-shadow: var(--shadow) !important;
+}
+
+.nav-brand,
+.brand-link {
+  font-family: 'Comfortaa', 'Rubik', sans-serif !important;
+  font-size: 1rem !important;
+  font-weight: 700 !important;
+  color: var(--text-main) !important;
+  text-decoration: none !important;
+  letter-spacing: 0.01em;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  white-space: nowrap;
+}
+
+.nav-brand .svg-icon,
+.brand-link .svg-icon {
+  width: 18px !important;
+  height: 18px !important;
+  stroke: var(--accent) !important;
+  color: var(--accent) !important;
+}
+
+.nav-links,
+.nav-list {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  list-style: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.nav-links a,
+.nav-list a {
+  display: inline-flex !important;
+  align-items: center !important;
+  color: var(--text-muted) !important;
+  text-decoration: none !important;
+  font-size: 0.875rem !important;
+  font-weight: 500 !important;
+  padding: 6px 14px !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  position: relative !important;
+  transition: color 0.2s ease, background 0.2s ease;
+  white-space: nowrap;
+}
+
+/* Без подчёркивания — только тёплая скруглённая плашка вокруг активного пункта */
+.nav-links a::after,
+.nav-links a::before,
+.nav-links a.active::after,
+.nav-links a.active::before,
+.nav-list a::after,
+.nav-list a::before,
+.nav-list a.active::after,
+.nav-list a.active::before {
+  content: none !important;
+  display: none !important;
+}
+
+.nav-links a:hover,
+.nav-list a:hover {
+  color: var(--text-main) !important;
+}
+
+.nav-links a.active,
+.nav-links a.is-active,
+.nav-links a[aria-current="page"],
+.nav-list a.active,
+.nav-list a.is-active,
+.nav-list a[aria-current="page"] {
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+  font-weight: 600 !important;
+  border-radius: 999px !important;
+}
+
+.nav-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+/* Кнопка переключения темы: только иконка без текстовых подписей «Утро» / «Ночь» */
+.theme-btn,
+.icon-btn,
+#theme-toggle,
+[data-theme-toggle] {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid var(--card-border) !important;
+  color: var(--accent) !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  cursor: pointer;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: transform 0.2s ease, border-color 0.25s ease, background 0.25s ease;
+}
+
+.theme-btn *,
+.icon-btn *,
+#theme-toggle *,
+[data-theme-toggle] * {
+  font-size: 0 !important;
+  line-height: 0 !important;
+}
+
+.theme-btn .svg-icon,
+.icon-btn .svg-icon,
+#theme-toggle .svg-icon,
+[data-theme-toggle] .svg-icon,
+.theme-btn svg,
+.icon-btn svg,
+#theme-toggle svg,
+[data-theme-toggle] svg {
+  width: 18px !important;
+  height: 18px !important;
+  stroke: var(--accent) !important;
+  color: var(--accent) !important;
+}
+
+.theme-btn:hover,
+.icon-btn:hover {
+  transform: scale(1.06) !important;
+  border-color: var(--accent) !important;
+}
+
+.theme-btn .svg-icon,
+.icon-btn .svg-icon {
+  width: 18px !important;
+  height: 18px !important;
+  stroke: var(--accent) !important;
+  color: var(--accent) !important;
+}
+
+.burger-btn {
+  display: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  color: var(--text-main);
+  border-radius: 999px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+}
+
+.mobile-nav-drawer {
+  max-width: 1120px;
+  margin: 8px auto 0;
+  padding: 12px;
+  border-radius: 24px;
+  background: var(--card-elevated);
+  border: 1px solid var(--card-border);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--shadow);
+}
+
+.mobile-nav-drawer ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+}
+
+.mobile-nav-drawer a {
+  display: block;
+  padding: 10px 16px;
+  border-radius: 16px;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.mobile-nav-drawer a.active,
+.mobile-nav-drawer a.is-active,
+.mobile-nav-drawer a[aria-current="page"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Шапка страницы / заголовок */
+.page-hero {
+  max-width: 780px;
+  margin: 34px auto 28px;
+  padding: 0 16px;
+  text-align: center;
+}
+
+.page-hero__kicker {
+  margin: 0 0 4px;
+  font-family: 'Caveat', cursive;
+  font-size: 1.85rem;
+  line-height: 1.15;
+  color: var(--accent);
+}
+
+.page-hero__title {
+  margin: 0;
+  font-family: 'Comfortaa', 'Rubik', sans-serif;
+  font-size: clamp(1.9rem, 4vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text-main);
+}
+
+.page-hero__subtitle {
+  margin: 10px auto 0;
+  max-width: 660px;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+/* Основной контейнер */
+.container,
+.page-main {
+  position: relative;
+  z-index: 10;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 36px 20px 140px;
+}
+
+/* Главный экран */
+.hero {
+  text-align: center;
+  padding: 28px 16px 42px;
+}
+
+.hero-lantern {
+  width: 74px;
+  height: 74px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--accent-soft) 0%, transparent 72%);
+  border: 1px solid var(--card-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: softGlow 4.5s ease-in-out infinite;
+}
+
+@keyframes softGlow {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.date-pill {
+  display: inline-block;
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--card-border);
+  padding: 6px 16px;
+  border-radius: 999px;
+  margin-bottom: 18px;
+  font-weight: 500;
+}
+
+.hero h1 {
+  font-family: 'Comfortaa', 'Rubik', sans-serif;
+  font-size: clamp(2.1rem, 4.8vw, 3.2rem);
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 16px;
+}
+
+.hero-subtitle {
+  font-family: 'Caveat', cursive;
+  font-size: clamp(1.55rem, 3vw, 2rem);
+  color: var(--accent);
+  max-width: 660px;
+  margin: 0 auto 28px;
+  line-height: 1.3;
+}
+
+.audio-controls {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 36px;
+}
+
+/* Счётчики */
+.counters-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 18px;
+  max-width: 640px;
+  margin: 0 auto 54px;
+}
+
+.counter-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 22px;
+  padding: 22px;
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.counter-number {
+  font-family: 'Comfortaa', 'Rubik', sans-serif;
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1.1;
+  margin-bottom: 8px;
+}
+
+.counter-label {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+/* Карточки-двери */
+.section-title {
+  font-family: 'Comfortaa', 'Rubik', sans-serif;
+  font-size: 1.7rem;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.doors-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+  margin-bottom: 60px;
+}
+
+.door-card {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: var(--text-main);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 22px;
+  padding: 24px 22px;
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow);
+  transition: transform 0.28s ease, border-color 0.28s ease;
+}
+
+.door-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--accent);
+}
+
+.door-icon-box {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  border: 1px solid var(--card-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.door-card h3 {
+  font-family: 'Comfortaa', 'Rubik', sans-serif;
+  font-size: 1.18rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.door-card p {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+  flex-grow: 1;
+}
+
+.door-arrow {
+  margin-top: 16px;
+  font-size: 0.88rem;
+  color: var(--accent);
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Домик в лесу */
+.cabin-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 26px;
+  padding: 34px 24px;
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow);
+  text-align: center;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.cabin-scene {
+  margin: 6px auto 16px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+}
+
+.cabin-creature {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: var(--accent-soft);
+  border: 1px solid var(--card-border);
+  transition: transform 0.28s ease;
+}
+
+.cabin-creature.bounce {
+  transform: scale(1.16) translateY(-5px);
+}
+
+.cabin-text {
+  color: var(--text-muted);
+  font-size: 0.94rem;
+  margin-bottom: 22px;
+  line-height: 1.6;
+}
+
+.cabin-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: none;
+  border-radius: 999px;
+  padding: 11px 22px;
+  font-family: 'Rubik', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  opacity: 0.94;
+}
+
+.btn-secondary {
+  background: var(--card-bg);
+  color: var(--text-main);
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  padding: 11px 22px;
+  font-family: 'Rubik', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-secondary:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+
+.pet-status {
+  margin-top: 16px;
+  font-family: 'Caveat', cursive;
+  font-size: 1.4rem;
+  color: var(--accent);
+  min-height: 1.6em;
+}
+
+/* Карта тропинки */
+.map-terrain {
+  position: relative;
+  border-radius: 28px;
+  border: 1px solid var(--card-border);
+  background:
+    radial-gradient(circle at 18% 22%, rgba(234, 182, 118, 0.08), transparent 34%),
+    radial-gradient(circle at 82% 76%, rgba(125, 198, 224, 0.1), transparent 38%),
+    repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.015) 0 2px, transparent 2px 26px),
+    var(--forest-ground);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+/* Tactile Envelope Styling & Expansion */
+.envelope-card {
+  position: relative;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 26px;
+  padding: 22px;
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition:
+    transform 0.28s ease,
+    border-color 0.28s ease,
+    box-shadow 0.3s ease,
+    background 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+/* Decorative top envelope flap accent */
+.envelope-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0.45;
+  transition: opacity 0.28s ease, height 0.28s ease;
+}
+
+.envelope-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+}
+
+.envelope-card:hover::before {
+  opacity: 0.9;
+}
+
+/* Enlarged open state ("открывается и больше его") */
+.envelope-card.is-open {
+  grid-column: 1 / -1;
+  padding: 28px;
+  border-color: var(--accent);
+  background: var(--card-elevated);
+  box-shadow:
+    0 24px 54px rgba(0, 0, 0, 0.36),
+    0 0 0 1px var(--accent-soft);
+}
+
+.envelope-card.is-open::before {
+  height: 8px;
+  opacity: 1;
+}
+
+/* Special Large Anniversary Envelope at the Bottom with Flap & Paper Animation */
+.anniversary-envelope {
+  position: relative;
+  border-radius: 30px;
+  border: 1.5px solid var(--accent);
+  background:
+    radial-gradient(circle at top right, var(--accent-soft), transparent 58%),
+    radial-gradient(circle at bottom left, var(--anniversary-glow), transparent 65%),
+    var(--card-elevated);
+  box-shadow:
+    var(--shadow),
+    0 0 36px var(--anniversary-glow);
+  overflow: hidden;
+  transition: transform 0.3s ease, box-shadow 0.35s ease;
+}
+
+.anniversary-envelope:hover {
+  box-shadow:
+    0 26px 60px rgba(0, 0, 0, 0.38),
+    0 0 46px var(--anniversary-glow);
+}
+
+.anniversary-trigger {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  padding: 24px;
+  display: block;
+}
+
+@media (min-width: 640px) {
+  .anniversary-trigger {
+    padding: 32px 36px 26px;
+  }
+}
+
+/* Animated triangular flap at the top of the anniversary envelope */
+.anniversary-flap-wrap {
+  position: relative;
+  height: 54px;
+  margin: -24px -24px 20px;
+  background: linear-gradient(180deg, rgba(234, 182, 118, 0.22), rgba(234, 182, 118, 0.04));
+  border-bottom: 1px dashed var(--card-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: top center;
+  transform: perspective(700px) rotateX(0deg);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease;
+}
+
+@media (min-width: 640px) {
+  .anniversary-flap-wrap {
+    margin: -32px -36px 24px;
+    height: 62px;
+  }
+}
+
+.anniversary-envelope.is-open .anniversary-flap-wrap {
+  transform: perspective(700px) rotateX(148deg);
+  background: linear-gradient(180deg, rgba(234, 182, 118, 0.05), rgba(234, 182, 118, 0.18));
+}
+
+.anniversary-ribbon {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 6px 18px var(--anniversary-glow);
+}
+
+/* Paper unfolding container for the large anniversary letter */
+.anniversary-unfold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.45s ease 0.1s;
+}
+
+.anniversary-envelope.is-open .anniversary-unfold {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.anniversary-unfold-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.anniversary-sheet {
+  margin: 0 24px 26px;
+  border-radius: 24px;
+  border: 1.5px solid var(--accent);
+  background: var(--paper-bg);
+  padding: 22px;
+  transform: translateY(-18px) scale(0.985);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.anniversary-envelope.is-open .anniversary-sheet {
+  transform: translateY(0) scale(1);
+}
+
+@media (min-width: 640px) {
+  .anniversary-sheet {
+    margin: 0 36px 34px;
+    padding: 32px 36px;
+  }
+}
+
+.wax-seal {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  border: 1.5px solid var(--accent);
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: inset 0 0 0 3px rgba(234, 182, 118, 0.08);
+  transition: transform 0.3s ease, background 0.3s ease, color 0.3s ease;
+}
+
+.envelope-card.is-open .wax-seal {
+  background: var(--accent);
+  color: var(--accent-ink);
+  transform: rotate(18deg) scale(1.06);
+}
+
+.envelope-card.is-anniversary .wax-seal {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 0 18px var(--anniversary-glow);
+}
+
+/* Smooth accordion + paper sheet reveal */
+.letter-drawer {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+}
+
+.envelope-card.is-open .letter-drawer {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 20px;
+}
+
+.letter-drawer-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.letter-paper {
+  border-radius: 20px;
+  border: 1px solid var(--card-border);
+  background: var(--paper-bg);
+  padding: 20px 22px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+@media (min-width: 640px) {
+  .envelope-card.is-open {
+    padding: 32px 34px;
+  }
+  .letter-paper {
+    padding: 26px 30px;
+  }
+}
+
+/* "Ты — это…" cards */
+.you-are-card {
+  border: 1px solid var(--card-border);
+  border-radius: 22px;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.02);
+  cursor: pointer;
+  transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+}
+
+.you-are-card:hover,
+.you-are-card.is-highlighted {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* Тост */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--nav-bg);
+  color: var(--text-main);
+  border: 1px solid var(--accent);
+  padding: 12px 22px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  backdrop-filter: blur(12px);
+  z-index: 200;
+  opacity: 0;
+  transition: all 0.35s ease;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+
+/* Адаптив */
+@media (max-width: 767px) {
+  .burger-btn {
+    display: inline-flex;
+  }
+
+  .nav-links,
+  .nav-list {
+    display: none !important;
+  }
+
+  .nav-links.open,
+  .nav-list.open {
+    display: flex !important;
+    position: absolute;
+    top: 100%;
+    left: 16px;
+    right: 16px;
+    flex-direction: column;
+    background: var(--nav-bg);
+    backdrop-filter: blur(16px);
+    padding: 16px 20px;
+    border-radius: 22px;
+    border: 1px solid var(--card-border);
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .container,
+  .page-main {
+    padding: 28px 16px 110px;
+  }
+}
+
+
+/* Единая верстка и типографика как на странице «Наши глаза» для всех страниц */
+.container,
+.page-main {
+  position: relative;
+  z-index: 10;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 20px 20px 140px;
+}
+
+.page-hero {
+  max-width: 780px;
+  margin: 18px auto 28px;
+  padding: 0 16px;
+  text-align: center;
+}
+
+.page-hero__kicker {
+  margin: 0 0 6px;
+  font-family: 'Caveat', cursive;
+  font-size: 1.85rem;
+  line-height: 1.15;
+  color: var(--accent);
+}
+
+.page-hero__title {
+  margin: 0;
+  font-family: 'Comfortaa', 'Rubik', sans-serif;
+  font-size: clamp(1.9rem, 4vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text-main);
+}
+
+.page-hero__subtitle {
+  margin: 10px auto 0;
+  max-width: 660px;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+/* Единая шапка и капсульное меню на всех страницах */
+header.site-header,
+header:has(.navbar),
+header:has(.top-capsule),
+nav.navbar {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 100 !important;
+  padding: 16px 16px 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.navbar,
+.top-capsule {
+  max-width: 1120px !important;
+  margin: 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+  padding: 10px 22px !important;
+  border-radius: 999px !important;
+  background: var(--nav-bg) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border: 1px solid var(--card-border) !important;
+  box-shadow: var(--shadow) !important;
+}
+
+.nav-brand,
+.brand-link {
+  font-family: 'Comfortaa', 'Rubik', sans-serif !important;
+  font-size: 1rem !important;
+  font-weight: 700 !important;
+  color: var(--text-main) !important;
+  text-decoration: none !important;
+  letter-spacing: 0.01em;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  white-space: nowrap;
+}
+
+.nav-brand .svg-icon,
+.brand-link .svg-icon {
+  width: 18px !important;
+  height: 18px !important;
+  stroke: var(--accent) !important;
+  color: var(--accent) !important;
+}
+
+.nav-links,
+.nav-list {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  list-style: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.nav-links a,
+.nav-list a {
+  display: inline-flex !important;
+  align-items: center !important;
+  color: var(--text-muted) !important;
+  text-decoration: none !important;
+  font-size: 0.875rem !important;
+  font-weight: 500 !important;
+  padding: 6px 14px !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  position: relative !important;
+  transition: color 0.2s ease, background 0.2s ease;
+  white-space: nowrap;
+}
+
+.nav-links a::after,
+.nav-links a::before,
+.nav-links a.active::after,
+.nav-links a.active::before,
+.nav-list a::after,
+.nav-list a::before,
+.nav-list a.active::after,
+.nav-list a.active::before {
+  content: none !important;
+  display: none !important;
+}
+
+.nav-links a:hover,
+.nav-list a:hover {
+  color: var(--text-main) !important;
+}
+
+.nav-links a.active,
+.nav-links a.is-active,
+.nav-links a[aria-current="page"],
+.nav-list a.active,
+.nav-list a.is-active,
+.nav-list a[aria-current="page"] {
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+  font-weight: 600 !important;
+  border-radius: 999px !important;
+}
+
+/* Кнопка темы — только иконка без текстовых подписей «Утро» / «Ночь» */
+.theme-btn,
+.icon-btn,
+#theme-toggle,
+[data-theme-toggle] {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid var(--card-border) !important;
+  color: var(--accent) !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  cursor: pointer;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: transform 0.2s ease, border-color 0.25s ease, background 0.25s ease;
+}
+
+.theme-btn *,
+.icon-btn *,
+#theme-toggle *,
+[data-theme-toggle] * {
+  font-size: 0 !important;
+  line-height: 0 !important;
+}
+
+.theme-btn .svg-icon,
+.icon-btn .svg-icon,
+#theme-toggle .svg-icon,
+[data-theme-toggle] .svg-icon,
+.theme-btn svg,
+.icon-btn svg,
+#theme-toggle svg,
+[data-theme-toggle] svg {
+  width: 18px !important;
+  height: 18px !important;
+  stroke: var(--accent) !important;
+  color: var(--accent) !important;
+}

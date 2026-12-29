@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="night">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Тропинка · Наш зимний лес</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Comfortaa:wght@500;600;700&family=Rubik:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Comfortaa', 'Rubik', 'sans-serif'],
+            sans: ['Rubik', 'sans-serif'],
+            hand: ['Caveat', 'cursive'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Theme design tokens: Night Forest (default) and Morning Frost */
+    :root,
+    [data-theme="night"] {
+      --bg-top: #0b141a;
+      --bg-mid: #102029;
+      --bg-bottom: #162b34;
+      --card-bg: rgba(18, 34, 43, 0.78);
+      --card-elevated: rgba(23, 43, 54, 0.9);
+      --card-border: rgba(167, 207, 224, 0.16);
+      --text-main: #edf5f8;
+      --text-muted: #9eb7c4;
+      --accent: #eab676;
+      --accent-strong: #f2c48a;
+      --accent-ink: #131c21;
+      --accent-soft: rgba(234, 182, 118, 0.15);
+      --forest-ground: #0e1e26;
+      --island-top: #18323e;
+      --island-rim: #2b5263;
+      --island-depth: #091318;
+      --trail-color: rgba(234, 182, 118, 0.58);
+      --trail-glow: rgba(234, 182, 118, 0.22);
+      --tree-1: #0c1920;
+      --tree-2: #081217;
+      --snow-color: rgba(236, 246, 252, 0.78);
+      --shadow: 0 18px 44px rgba(3, 9, 13, 0.45);
+    }
+
+    [data-theme="morning"] {
+      --bg-top: #dcebf2;
+      --bg-mid: #eaf3f7;
+      --bg-bottom: #f7efe4;
+      --card-bg: rgba(255, 252, 247, 0.82);
+      --card-elevated: rgba(255, 254, 250, 0.94);
+      --card-border: rgba(45, 76, 92, 0.16);
+      --text-main: #1b2d36;
+      --text-muted: #55707d;
+      --accent: #c97b2b;
+      --accent-strong: #b4691e;
+      --accent-ink: #fffaf2;
+      --accent-soft: rgba(201, 123, 43, 0.14);
+      --forest-ground: #d6e7ef;
+      --island-top: #f8fbfd;
+      --island-rim: #b8d3e0;
+      --island-depth: #93b5c6;
+      --trail-color: rgba(201, 123, 43, 0.56);
+      --trail-glow: rgba(201, 123, 43, 0.2);
+      --tree-1: #b8d1de;
+      --tree-2: #9ab9ca;
+      --snow-color: rgba(255, 255, 255, 0.85);
+      --shadow: 0 16px 38px rgba(36, 65, 80, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Rubik', sans-serif;
+      color: var(--text-main);
+      background: linear-gradient(175deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bottom) 100%);
+      transition: background 0.4s ease, color 0.3s ease;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Comfortaa', 'Rubik', sans-serif;
+    }
+
+    .font-hand {
+      font-family: 'Caveat', cursive;
+    }
+
+    .svg-icon {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.65;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Fullscreen snow overlay */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* Glass surfaces */
+    .glass-panel {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+    }
+
+    .glass-elevated {
+      background: var(--card-elevated);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: var(--shadow);
+    }
+
+    /* Top-down game map canvas & island styling */
+    .map-terrain {
+      position: relative;
+      border-radius: 28px;
+      border: 1px solid var(--card-border);
+      background:
+        radial-gradient(circle at 18% 22%, rgba(234, 182, 118, 0.08), transparent 34%),
+        radial-gradient(circle at 82% 76%, rgba(125, 198, 224, 0.1), transparent 38%),
+        repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.015) 0 2px, transparent 2px 26px),
+        var(--forest-ground);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    @keyframes islandBob {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-5px);
+      }
+    }
+
+    @keyframes lanternPulse {
+      0%, 100% {
+        opacity: 0.55;
+        transform: scale(0.96);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.08);
+      }
+    }
+
+    .game-island-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      background: transparent;
+      border: none;
+      padding: 6px;
+      cursor: pointer;
+      color: var(--text-main);
+      animation: islandBob 5.2s ease-in-out infinite;
+      transition: transform 0.25s ease;
+      z-index: 2;
+    }
+
+    .game-island-btn:nth-child(2n) {
+      animation-delay: -1.6s;
+    }
+
+    .game-island-btn:nth-child(3n) {
+      animation-delay: -3.1s;
+    }
+
+    .game-island-btn:hover,
+    .game-island-btn:focus-visible {
+      transform: translateY(-6px) scale(1.03);
+      outline: none;
+    }
+
+    .island-mound {
+      position: relative;
+      width: 112px;
+      height: 78px;
+      border-radius: 48% 52% 46% 54% / 55% 52% 48% 45%;
+      background:
+        radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.14), transparent 55%),
+        var(--island-top);
+      border: 2px solid var(--island-rim);
+      box-shadow:
+        0 9px 0 var(--island-depth),
+        0 16px 26px rgba(0, 0, 0, 0.32),
+        inset 0 2px 10px rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+
+    .game-island-btn.is-selected .island-mound {
+      border-color: var(--accent);
+      box-shadow:
+        0 9px 0 var(--island-depth),
+        0 0 0 4px var(--accent-soft),
+        0 18px 32px rgba(234, 182, 118, 0.28);
+    }
+
+    .island-beacon {
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--trail-glow) 0%, transparent 72%);
+      animation: lanternPulse 3.4s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .island-step-badge {
+      position: absolute;
+      top: -8px;
+      right: -4px;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--card-elevated);
+      border: 1px solid var(--island-rim);
+      color: var(--accent);
+      font-size: 0.72rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .game-island-btn.is-selected .island-step-badge {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .island-label-pill {
+      margin-top: 12px;
+      padding: 6px 12px;
+      border-radius: 14px;
+      background: var(--card-elevated);
+      border: 1px solid var(--card-border);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+      max-width: 170px;
+      transition: border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .game-island-btn.is-selected .island-label-pill {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Sub-timeline connector line */
+    .sub-timeline-rail {
+      position: relative;
+    }
+
+    @media (min-width: 768px) {
+      .sub-timeline-rail::before {
+        content: '';
+        position: absolute;
+        left: 23px;
+        top: 24px;
+        bottom: 24px;
+        width: 2px;
+        background: linear-gradient(to bottom, var(--accent), var(--card-border));
+        border-radius: 999px;
+      }
+    }
+
+    /* Toast notification */
+    #toast-box {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 60;
+    }
+
+    #toast-box.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Bottom decorative forest silhouette */
+    .forest-silhouette {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 150px;
+      pointer-events: none;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body class="pb-36">
+  <!-- Animated Winter Snow Canvas -->
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- Navigation Header -->
+  <header class="sticky top-0 z-40 px-4 pt-3">
+    <div class="glass-panel mx-auto flex max-w-6xl items-center justify-between rounded-full px-4 py-2.5 sm:px-6">
+      <a href="index.html" class="font-display flex items-center gap-2.5 text-base font-bold tracking-tight sm:text-lg" style="color: var(--text-main);">
+        <svg class="svg-icon h-6 w-6" style="color: var(--accent);" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3L6.5 11H10L5.5 17.5H18.5L14 11H17.5L12 3Z" />
+          <path d="M12 17.5V21" />
+        </svg>
+        <span>Наш лес</span>
+      </a>
+
+      <nav aria-label="Основная навигация" class="hidden md:block">
+        <ul class="flex items-center gap-1.5 text-sm font-medium">
+          <li><a href="index.html" class="rounded-full px-3.5 py-2 transition hover:opacity-85" style="color: var(--text-muted);">Лес</a></li>
+          <li><a href="book.html" class="rounded-full px-3.5 py-2 transition hover:opacity-85" style="color: var(--text-muted);">Книга</a></li>
+          <li><a href="sleep.html" class="rounded-full px-3.5 py-2 transition hover:opacity-85" style="color: var(--text-muted);">Сон</a></li>
+          <li>
+            <a href="timeline.html" aria-current="page" class="rounded-full px-3.5 py-2 font-semibold" style="background: var(--accent-soft); color: var(--accent);">
+              Тропинка
+            </a>
+			<li><a href="eyes.html">Наши глаза</a>
+          </li>
+          <li><a href="letters.html" class="rounded-full px-3.5 py-2 transition hover:opacity-85" style="color: var(--text-muted);">Почта</a></li>
+        </ul>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button
+          id="theme-toggle"
+          type="button"
+          class="glass-elevated flex h-10 w-10 items-center justify-center rounded-full transition hover:scale-105"
+          style="color: var(--accent);"
+          aria-label="Переключить тему ночь/утро"
+          title="Переключить тему"
+        ></button>
+
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          class="glass-elevated flex h-10 w-10 items-center justify-center rounded-full md:hidden"
+          style="color: var(--text-main);"
+          aria-expanded="false"
+          aria-controls="mobile-nav-drawer"
+          aria-label="Открыть меню"
+        >
+          <svg class="svg-icon h-5 w-5" viewBox="0 0 24 24">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-nav-drawer" class="glass-elevated mx-auto mt-2 hidden max-w-6xl rounded-3xl p-3 md:hidden">
+      <ul class="flex flex-col gap-1 text-sm font-medium">
+        <li><a href="index.html" class="block rounded-2xl px-4 py-2.5" style="color: var(--text-muted);">Лес</a></li>
+        <li><a href="book.html" class="block rounded-2xl px-4 py-2.5" style="color: var(--text-muted);">Книга</a></li>
+        <li><a href="sleep.html" class="block rounded-2xl px-4 py-2.5" style="color: var(--text-muted);">Сон</a></li>
+        <li><a href="timeline.html" class="block rounded-2xl px-4 py-2.5 font-semibold" style="background: var(--accent-soft); color: var(--accent);">Тропинка</a></li>
+        <li><a href="letters.html" class="block rounded-2xl px-4 py-2.5" style="color: var(--text-muted);">Почта</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="relative z-10 mx-auto max-w-6xl px-4 pt-8 sm:px-6 sm:pt-10">
+    <!-- Hero Header -->
+    <section class="mb-8 text-center">
+      <p class="font-hand mb-1 text-2xl sm:text-3xl" style="color: var(--accent);">
+        вид сверху на наш зимний лес
+      </p>
+      <h1 class="text-2xl font-bold tracking-tight sm:text-4xl lg:text-[2.65rem]">
+        Тропинка Молдова ↔ Чехия
+      </h1>
+      <p class="mx-auto mt-3 max-w-2xl text-sm leading-relaxed sm:text-base" style="color: var(--text-muted);">
+        Нажми на любой лесной островок на карте — ниже откроется его личный таймлайн с датами, цитатами, фотографиями или скриншотами переписок и двумя взглядами на каждый момент.
+      </p>
+    </section>
+
+    <!-- Route Header Strip (Moldova <-> Czechia) -->
+    <section class="glass-panel mb-7 flex flex-col items-center justify-between gap-3 rounded-3xl px-5 py-4 sm:flex-row sm:px-7" aria-label="Маршрут между Молдовой и Чехией">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex h-8 w-8 items-center justify-center rounded-full" style="background: var(--accent-soft); color: var(--accent);">
+          <svg class="svg-icon h-4 w-4" viewBox="0 0 24 24">
+            <path d="M12 21s-6-5.35-6-10a6 6 0 1 1 12 0c0 4.65-6 10-6 10Z" />
+            <circle cx="12" cy="11" r="2" />
+          </svg>
+        </span>
+        <div>
+          <div class="font-display text-sm font-bold sm:text-base">Молдова</div>
+          <div class="text-xs" style="color: var(--text-muted);">точка отсчёта</div>
+        </div>
+      </div>
+
+      <div class="flex w-full flex-1 items-center gap-2 sm:mx-4 sm:w-auto">
+        <span class="h-2 w-2 rounded-full" style="background: var(--accent);"></span>
+        <div class="h-0.5 flex-1 border-t border-dashed" style="border-color: var(--card-border);"></div>
+        <span class="rounded-full px-3 py-1 text-xs" style="background: var(--accent-soft); color: var(--accent);">
+          8 островков пути
+        </span>
+        <div class="h-0.5 flex-1 border-t border-dashed" style="border-color: var(--card-border);"></div>
+        <span class="h-2 w-2 rounded-full" style="background: var(--accent);"></span>
+      </div>
+
+      <div class="flex items-center gap-2.5 text-right">
+        <div>
+          <div class="font-display text-sm font-bold sm:text-base">Чехия · Прага</div>
+          <div class="text-xs" style="color: var(--text-muted);">огни города и тёплый свет</div>
+        </div>
+        <span class="inline-flex h-8 w-8 items-center justify-center rounded-full" style="background: var(--accent-soft); color: var(--accent);">
+          <svg class="svg-icon h-4 w-4" viewBox="0 0 24 24">
+            <path d="M9 6h6l1.5 4v6.5a2.5 2.5 0 0 1-2.5 2.5h-4a2.5 2.5 0 0 1-2.5-2.5V10L9 6Z" />
+            <path d="M10 6V4.5a2 2 0 0 1 4 0V6" />
+          </svg>
+        </span>
+      </div>
+    </section>
+
+    <!-- Top-Down Forest Island Map -->
+    <section aria-label="Карта лесных островков" class="map-terrain mb-10 p-5 sm:p-8">
+      <!-- Decorative top-down forest canopy & compass -->
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div class="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium" style="background: var(--card-elevated); border: 1px solid var(--card-border); color: var(--text-muted);">
+          <svg class="svg-icon h-4 w-4" style="color: var(--accent);" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3.5 2" />
+          </svg>
+          <span>Карта лесной тропы · выбери островок</span>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs" style="color: var(--text-muted);">
+          <span class="inline-block h-2.5 w-2.5 rounded-full" style="background: var(--accent);"></span>
+          <span>активный островок</span>
+        </div>
+      </div>
+
+      <!-- Desktop Winding Top-Down Map (md and up) -->
+      <div class="relative hidden min-h-[540px] w-full md:block" id="desktop-map-stage">
+        <!-- SVG Winding Forest Trail connecting the 8 islands in coordinates matching percentage positions -->
+        <svg
+          id="trail-svg"
+          class="pointer-events-none absolute inset-0 h-full w-full"
+          viewBox="0 0 1000 540"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <defs>
+            <filter id="trailGlow" x="-15%" y="-15%" width="130%" height="130%">
+              <feGaussianBlur stdDeviation="4" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          <!-- Soft under-glow trail -->
+          <path
+            d="M 120 115 C 230 115, 250 135, 360 135 C 470 135, 500 105, 615 105 C 745 105, 815 135, 880 155 C 915 215, 800 250, 680 265 C 540 282, 430 255, 305 280 C 195 302, 130 330, 145 395 C 165 455, 315 435, 445 430 C 585 425, 725 430, 865 425"
+            fill="none"
+            stroke="var(--trail-glow)"
+            stroke-width="10"
+            stroke-linecap="round"
+            filter="url(#trailGlow)"
+          />
+          <!-- Dashed game-like path -->
+          <path
+            d="M 120 115 C 230 115, 250 135, 360 135 C 470 135, 500 105, 615 105 C 745 105, 815 135, 880 155 C 915 215, 800 250, 680 265 C 540 282, 430 255, 305 280 C 195 302, 130 330, 145 395 C 165 455, 315 435, 445 430 C 585 425, 725 430, 865 425"
+            fill="none"
+            stroke="var(--trail-color)"
+            stroke-width="3"
+            stroke-dasharray="8 8"
+            stroke-linecap="round"
+          />
+        </svg>
+
+        <!-- Ambient top-down pine clusters around the map -->
+        <svg class="pointer-events-none absolute left-[24%] top-[4%] h-12 w-12 opacity-40" style="color: var(--island-rim);" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="8" fill="currentColor" opacity="0.22" />
+          <path class="svg-icon" d="M12 5l-4 6h2.5L8 15h8l-2.5-4H16l-4-6Z" />
+        </svg>
+        <svg class="pointer-events-none absolute right-[25%] top-[33%] h-14 w-14 opacity-35" style="color: var(--island-rim);" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" fill="currentColor" opacity="0.2" />
+          <path class="svg-icon" d="M12 5l-4 6h2.5L8 15h8l-2.5-4H16l-4-6Z" />
+        </svg>
+        <svg class="pointer-events-none absolute left-[48%] bottom-[4%] h-12 w-12 opacity-40" style="color: var(--island-rim);" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="8" fill="currentColor" opacity="0.22" />
+          <path class="svg-icon" d="M12 5l-4 6h2.5L8 15h8l-2.5-4H16l-4-6Z" />
+        </svg>
+
+        <!-- Islands container (populated via JS for desktop coordinates) -->
+        <div id="desktop-islands-layer" class="relative h-[520px] w-full"></div>
+      </div>
+
+      <!-- Mobile / Tablet Responsive Grid for Islands (< md) -->
+      <div id="mobile-islands-grid" class="grid grid-cols-2 gap-4 sm:grid-cols-4 md:hidden"></div>
+    </section>
+
+    <!-- Selected Island Sub-Timeline Panel -->
+    <section
+      id="sub-timeline-section"
+      aria-live="polite"
+      class="glass-panel rounded-3xl p-5 sm:p-8"
+    >
+      <div id="sub-timeline-header" class="mb-7 flex flex-col justify-between gap-4 border-b pb-5 sm:flex-row sm:items-end" style="border-color: var(--card-border);"></div>
+
+      <div id="sub-timeline-cards" class="sub-timeline-rail grid gap-6"></div>
+    </section>
+  </main>
+
+  <!-- Toast Box -->
+  <div id="toast-box" class="glass-elevated rounded-full px-5 py-2.5 text-sm font-medium" style="color: var(--accent);"></div>
+
+  <!-- Bottom Forest Silhouette -->
+  <svg class="forest-silhouette" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="var(--tree-1)" d="M0,220 L0,160 L35,120 L70,165 L110,95 L155,160 L205,110 L255,175 L310,130 L365,180 L430,105 L485,165 L540,125 L600,185 L665,115 L725,170 L790,100 L850,165 L915,120 L975,180 L1040,95 L1105,160 L1165,125 L1225,175 L1290,105 L1350,165 L1405,130 L1440,165 L1440,220 Z" />
+    <path fill="var(--tree-2)" d="M0,220 L0,190 L50,145 L100,195 L150,130 L210,190 L275,150 L335,200 L405,140 L470,195 L535,155 L610,205 L685,135 L750,195 L820,150 L890,200 L960,140 L1030,195 L1100,155 L1175,200 L1245,135 L1315,190 L1380,150 L1440,190 L1440,220 Z" />
+  </svg>
+
+  <script>
+    /* =========================================================================
+       EASY-TO-EDIT DATA FOR YOUR 8 FOREST ISLANDS & SUB-TIMELINE MEMORIES
+       Replace titles, dates, quotes, mediaUrl (photo or chat screenshot),
+       and "thenText" / "nowText" with your real memories whenever you want.
+       ========================================================================= */
+    const FOREST_ISLANDS = [
+      {
+        id: 'first-days',
+        step: '01',
+        title: 'Первые дни',
+        subtitle: 'Самые первые искры и робкие шаги на тропинке',
+        // Desktop map coordinates in percentage (left, top)
+        mapPos: { left: 12, top: 21 },
+        icon: 'sprout',
+        entries: [
+          {
+            id: 'fd-1',
+            date: 'Дата: 27.10.25',
+            place: 'Молдова ↔ Чехия',
+            quote: '«а ты слушаешь girl in red?»',
+            mediaType: '',
+            mediaUrl: 'photo1.jpg', // Например: 'img/first-days-1.jpg'
+            mediaCaption: 'Заготовка для фото или скриншота переписки из первых дней.',
+            thenText: 'о боже, она реально лягла на меня? и типо что то личное рассказывает? господи, не шевелись',
+            nowText: 'сейчас понимаю насколько легко было открываться тебе и как жаждала узнавать больше'
+          },
+         
+		  {
+            id: 'fd-2',
+            date: 'Дата: 27.09.25',
+            place: 'Лесная опушка',
+            quote: '«С днем рождения что-ли»',
+            mediaType: 'Фото / скриншот',
+            mediaUrl: 'photo2.jpg',
+            mediaCaption: 'Место под скриншот диалога или атмосферный кадр.',
+            thenText: 'о господи она что меня за руку держит? почему не отпускает? блять господи лучший день в моей жизни. она все таки вышла гулять!!!',
+            nowText: 'мы в тот день как будто бы пробовали какого это держаться друг друга? наш мир только начинался'
+          },
+{
+            id: 'fd-2',
+            date: 'Дата: 27.11.25',
+            place: 'Лесная опушка',
+            quote: '«С геометрией у меня лучше, чем с алгеброй»',
+            mediaType: 'Фото / скриншот',
+            mediaUrl: 'photo3.jpg',
+            mediaCaption: 'Место под скриншот диалога или атмосферный кадр.',
+            thenText: 'боже она такая умная. и так близко. возможно математика это не так уж и плохо',
+            nowText: 'тогда наверное я правда могла сама справиться с заданиями. но ты помогала справляться со стрессом, который они приносили.'
+          }
+        ]
+      },
+      {
+        id: 'halloween',
+        step: '02',
+        title: 'Хэллоуин',
+        subtitle: 'Осенние огни, тайны и уютный лесной вечер',
+        mapPos: { left: 36, top: 25 },
+        icon: 'lantern',
+        entries: [
+          {
+            id: 'hw-1',
+            date: '31 октября · уточни год',
+            place: 'Осенний лес',
+            quote: '«Ты случайно еще не придумала себе образ?»',
+            mediaType: 'Скриншот / фото',
+            mediaUrl: 'photo4.jpg',
+            mediaCaption: '31.10.25',
+            thenText: 'как же хорошо лежать с ней рядом',
+            nowText: 'тогда только начала понимать, что влюбляюсь. что не придумываю и не накручиваю себе эти чувства, что они настоящие. в тот день пришло полное и четкое осознание'
+          }
+        ]
+      },
+      {
+        id: 'sympathy',
+        step: '03',
+        title: 'Симпатия',
+        subtitle: 'Когда стало ясно, что это не просто случайность',
+        mapPos: { left: 61.5, top: 19 },
+        icon: 'spark',
+        entries: [
+          {
+            id: 'sy-1',
+            date: 'Дата: 15.11.25',
+            place: 'Между строчек',
+            quote: '«Сегодня точно скажу..»',
+            mediaType: 'Скриншот переписки',
+            mediaUrl: 'photo5.jpg',
+            mediaCaption: '',
+            thenText: 'заебала эта неопределенность, нужно что-то делать, я ж не тормоз',
+            nowText: 'не тормоз, а еще и ссылко бтв. но сейчас понимаю насколько важна была твоя такая реакция тогда'
+          },
+		  {
+            id: 'sy-2',
+            date: 'Дата: 15.11.25',
+            place: 'Между строчек',
+            quote: '«Ну сегодня то точно..»',
+            mediaType: 'Скриншот переписки',
+            mediaUrl: 'photo6.jpg',
+            mediaCaption: 'Скрин сообщения, где промелькнула первая симпатия.',
+            thenText: 'нужно наконец-то решить эту проблему.. уже давно пора. так жрет недосказанность, много чего не могу сдлеать открыто, ибо это перейдет границы.',
+            nowText: 'тот день вышел замечательным, но очень нервным. с одной стороны ода интернет геройство, с другой - хорошо что все у нас так постепенно происходило'
+          },
+		  {
+            id: 'sy-3',
+            date: 'Дата: 16.10.25',
+            place: 'Между строчек',
+            quote: '«Давай встретимся пораньше?»',
+            mediaType: 'Скриншот переписки',
+            mediaUrl: 'photo7.jpg',
+            mediaCaption: 'Скрин сообщения, где промелькнула первая симпатия.',
+            thenText: 'ураураура ававав дополнительное время наедине, без лишних глаз и ушей.',
+            nowText: 'вспоминаю сейчас эти моменты и плачу. тогда было так хорошо и эти мгновения наедине юыли настолько ценными'
+          }
+        ]
+      },
+      {
+        id: 'before-ny',
+        step: '04',
+        title: 'Период до НГ',
+        subtitle: 'Зимний воздух, предвкушение и снежные огоньки',
+        mapPos: { left: 88, top: 29 },
+        icon: 'snowflake',
+        entries: [
+          {
+            id: 'ny-1',
+            date: '31.12,25',
+            place: 'Зимний лес',
+            quote: '«да или нет?»',
+            mediaType: 'Фото или скриншот',
+            mediaUrl: 'photo8.jpg',
+            mediaCaption: 'Заготовка для зимнего фото или предновогодней переписки.',
+            thenText: 'БОЖЕ УРАУРА МОЖНО НЕ БОЯТЬСЯ ТИПО ТРОГАТЬ ЕЕ. ЭТО ТИПО ВНАТУРЕ МОЯ ДЕВУШКА, АХУЕТЬ ААААА',
+            nowText: 'я нервничала весь период до нового года.. очень сильно переживала и искренне боялась, что это не взаимно. тупая тревожка. но это определенно того стоило'
+          },
+		  {
+            id: 'ny-2',
+            date: '31.12.25',
+            place: 'Зимний лес',
+            quote: '«Демогорган ждет тебя»',
+            mediaType: 'Фото или скриншот',
+            mediaUrl: 'photo9.jpg',
+            mediaCaption: 'Заготовка для зимнего фото или предновогодней переписки.',
+            thenText: 'блять как успеть все сделать. боже, почему она так ничего и не написала, когда там уже полночь. блять пиццв',
+            nowText: 'понимаю что подсознательно пока делала еду предсталяла, что ты тоже сидишь за этим столом, так и вышло хаххаха'
+          }
+		  
+		  
+        ]
+    },
+      {
+        id: 'relationship-start',
+        step: '05',
+        title: 'Начало отношений',
+        subtitle: 'Новая глава на карте — свет фонаря зажёгся ярче',
+        mapPos: { left: 68, top: 49 },
+        icon: 'heart',
+        entries: [
+          {
+            id: 'rs-1',
+            date: 'Дата: 26.03.26',
+            place: 'Наш главный поворот',
+            quote: '«Что будем ужинать сегодня?»',
+            mediaType: 'Скриншот / фото',
+            mediaUrl: 'photo10.jpg',
+            mediaCaption: 'Сюда можно добавить важный скриншот или фото начала отношений.',
+            thenText: 'боже мы будем спать в одной кровати... типо периодеваться и ходить в душ на расстоянии двери буквально. я ж без мейка вообще.. и не одетая буду  нормально, пизда. о, ура, кукинг',
+            nowText: 'Бухарест был самым ярким экспириенсом в моей жизни. я увидела и поняла, что правда могу жить с тобой, что мы спокойно уживаемся и ради чего я стараюсь по сей день. да, было тяжко и мы сильно уставали, но скорее всего наши реальные будни вместе так выглядеть и будут из за работы и учебы, поэтому это была неплохая проверка на прочность'
+          }
+        ]
+      },
+      {
+        id: 'may-june',
+        step: '06',
+        title: 'Май – июнь',
+        subtitle: 'Весенне-летний переход, больше света и тепла',
+        mapPos: { left: 30.5, top: 52 },
+        icon: 'leaf',
+        entries: [
+          {
+            id: 'mj-1',
+            date: '08.05.26',
+            place: 'Молдова ↔ Чехия',
+            quote: '«Давай вишневы» сок? Я плед возьму»',
+            mediaType: 'Фото или скриншот',
+            mediaUrl: 'photo11jpg.jpg',
+            mediaCaption: 'чеканы, парк рядом с домом',
+            thenText: 'блять, еще немного, и я никогда ее не увижу. а если это наш последний пикник?',
+            nowText: 'весь тот период ощущается так странно.. и отдает чем-то в груди. поминаю, что тогда все разговоры о поездке просто резали изнутри, но рада, что мы перебарывали себя и проговаривали почти все что нужно'
+          },
+		  {
+            id: 'mj-1',
+            date: '01.06.26',
+            place: 'Молдова ↔ Чехия',
+            quote: '«Горько!»',
+            mediaType: 'Фото или скриншот',
+            mediaUrl: 'photo12.jpg',
+            mediaCaption: 'парк где-то в пизде мира',
+            thenText: 'блять еще немного и она уедет. эти дни должны быть полны радости. герман тварь деньги не хотел отдавать. О ДЕВОЧКА, БОЖЕ КАКАЯ ПРЕКРАСНАЯ и все мысли на второй план',
+            nowText: 'очень обидно что мало оттуда контента. это был день, когда я еще больше уверилась в том, что ты самый надежный человек, которого я когда-либо встречала. я вообще не переживала, что была в таком состоянии в твоем присутствии'
+          },
+		  {
+            id: 'mj-1',
+            date: '20.06.26',
+            place: 'Молдова ↔ Чехия',
+            quote: '«Цитата из весенне-летних месяцев май–июнь.»',
+            mediaType: 'Фото или скриншот',
+            mediaUrl: 'photo13.jpg',
+            mediaCaption: 'толер, делали стикеры',
+            thenText: 'боже скажи хоть что-то. ты же хочешь сесть ближе, пошутить, обнять. ну ало',
+            nowText: 'помню мы тогда то ли поругались, то ли просто какие-то странные вайбы летали в тот день. сели так подальше, почти не разговаривали. а потом понеслась.. тяжелые были дни'
+          },
+		  {
+            id: 'mj-1',
+            date: '21.06.26',
+            place: 'Молдова ↔ Чехия',
+            quote: '«радугу на все ебало?',
+            mediaType: 'Фото или скриншот',
+            mediaUrl: 'photo14.jpg',
+            mediaCaption: 'прайд 2026',
+            thenText: 'моя мечта сходить в это место со своей девушкой сбывается. боже, я в раю? УРА ФЛАГ фу лера',
+            nowText: 'для меня этот денб был настолько важен. особенно для той самой девочки, которая когда-то считала, что недостойна отношений и будущего из-за того, что любит не того. вернее сказать не ТУ'
+          },
+		  {
+            id: 'mj-1',
+            date: '25.06.26',
+            place: 'Молдова ↔ Чехия',
+            quote: '«поедешь со мной в полицию?»',
+            mediaType: 'Фото или скриншот',
+            mediaUrl: 'photo15.jpg',
+            mediaCaption: 'какой-то молл у твоего дома..',
+            thenText: 'она уедет завтра. завтра',
+            nowText: 'тот день был особенно тяжелым. часы пролетали незаметно, хотелось рыдать и смеятся одновременно. но я была очень рада даже последние минуты проводить с тобой'
+          }
+        ]
+      },
+      {
+        id: 'relocation',
+        step: '07',
+        title: 'Переезд',
+        subtitle: 'Дорога, чемоданы, новые улицы и смелость менять маршрут',
+        mapPos: { left: 14.5, top: 74 },
+        icon: 'compass',
+        entries: [
+          {
+            id: 'rl-1',
+            date: '26.06.26',
+            place: 'Путь в Чехию',
+            quote: '«можно я с тобой в чемодане?»',
+            mediaType: 'Фото дороги / скриншот',
+            mediaUrl: 'photo16.jpg',
+            mediaCaption: 'Заготовка для фото с дороги, билетов или переписки в день переезда.',
+            thenText: 'блчть как же больно',
+            nowText: 'в тот момент мне казалось, что все не так плохо, как я себе представляля. оказалось что эта была защитная реакция и накрывало постепенно, полным ходом. оно просто копилось длительное время'
+          }
+        ]
+      },
+      {
+        id: 'long-chats',
+        step: '08',
+        title: 'Долгие переписки',
+        subtitle: 'Бесконечные сообщения до глубокой ночи обо всём на свете',
+        mapPos: { left: 86.5, top: 79 },
+        icon: 'moon',
+        entries: [
+          {
+            id: 'lc-1',
+            date: '19.11.26',
+            place: 'Тихая радиорубка леса',
+            quote: '«и я не думаю что я смогу быть с кем-то еще после того почувствовала какого быть с тобой»',
+            mediaType: 'Скриншот длинной переписки',
+            mediaUrl: 'photo17.jpg',
+            mediaCaption: 'Сюда можно вставить скриншот одной из ваших долгих переписок.',
+            thenText: 'мое солнце((( как ей помочь, что сказать?',
+            nowText: 'ода те самые разговоры, где мы сначала молчим, потом ревем, тихо уходим и несколько дней почти не разговариваем. я знала, что этот период будет сложным. наверное тут нам стоит все таки больше разговаривать, даже когда сказать нечего и ком стоит в горле уже два часа'
+          },
+		  {
+            id: 'lc-1',
+            date: '19.11.26',
+            place: 'Тихая радиорубка леса',
+            quote: '«давай пока буду верить за двоих»',
+            mediaType: 'Скриншот длинной переписки',
+            mediaUrl: 'photo18.jpg',
+            mediaCaption: 'Сюда можно вставить скриншот одной из ваших долгих переписок.',
+            thenText: 'как помочь? как поддержать? что я могу? а если от моих попыток станет только хуже?',
+            nowText: 'всегда стараюсь максимально правильно подбирать слова. обычно моя поддержка более жесткая и машинальная, но с тобой хочется быть осторожнее и мягче. хочется помочь и поддержать и искренне заставить поверить в свои же слова'
+          },
+		  
+		  {
+            id: 'lc-1',
+            date: '25.12.26',
+            place: 'Тихая радиорубка леса',
+            quote: '«сегодня ты подарила мне гараздо больше, чем просто концерт»',
+            mediaType: 'Скриншот длинной переписки',
+            mediaUrl: 'photo20.jpg',
+            mediaCaption: 'Сюда можно вставить скриншот одной из ваших долгих переписок.',
+            thenText: 'мне так приятно говорить, что я люблю тебя. не хочу произносить это слишком часто, чтобы не обезценивать эту фразу, но не могу удержаться',
+            nowText: 'весь концерт думала, как хотела бы однажды разделить этот момент с тобой. это было незабываемо, спасибо тебе огромное еще ращ (отработаю ХАХАХХАХА)'
+          },
+		  
+		  {
+            id: 'lc-1',
+            date: '27.11.26',
+            place: 'Тихая радиорубка леса',
+            quote: '«так или иначе я никуда не денусь»',
+            mediaType: 'Скриншот длинной переписки',
+            mediaUrl: 'photo21.jpg',
+            mediaCaption: 'Сюда можно вставить скриншот одной из ваших долгих переписок.',
+            thenText: 'неужели всего этого недостаточно и я увижу ее только лет через 5? почему? чем заслужила?',
+            nowText: 'спасибо, что остаешься даже в самые темные и тяжелые периоды. что не забиваешь, спрашиваешь на вопрос больше, сидишь на час дольше и на слово нежнее разговариваешь. ты не представляешь сколько раз спасала меня в такие дни'
+          }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       SVG ICON HELPER (stroke-width: 1.65)
+       ========================================================================= */
+    function renderIslandSvgIcon(iconName) {
+      switch (iconName) {
+        case 'sprout':
+          return `<svg class="svg-icon h-7 w-7" style="color: var(--accent);" viewBox="0 0 24 24">
+            <path d="M12 20v-8" />
+            <path d="M12 12c0-4-3.5-7-7.5-7 0 4 3 7 7.5 7Z" />
+            <path d="M12 14c0-3.5 3-6 6.5-6 0 3.5-2.5 6-6.5 6Z" />
+          </svg>`;
+        case 'lantern':
+          return `<svg class="svg-icon h-7 w-7" style="color: var(--accent);" viewBox="0 0 24 24">
+            <path d="M9 6h6l1.5 4v6.5a2.5 2.5 0 0 1-2.5 2.5h-4a2.5 2.5 0 0 1-2.5-2.5V10L9 6Z" />
+            <path d="M10 6V4.5a2 2 0 0 1 4 0V6" />
+            <circle cx="12" cy="13.5" r="2" />
+          </svg>`;
+        case 'spark':
+          return `<svg class="svg-icon h-7 w-7" style="color: var(--accent);" viewBox="0 0 24 24">
+            <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" />
+            <path d="M18.5 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7.7-2Z" />
+          </svg>`;
+        case 'snowflake':
+          return `<svg class="svg-icon h-7 w-7" style="color: var(--accent);" viewBox="0 0 24 24">
+            <path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5L4.2 16.5" />
+            <path d="M9.5 4.8L12 7.3l2.5-2.5M9.5 19.2L12 16.7l2.5 2.5" />
+          </svg>`;
+        case 'heart':
+          return `<svg class="svg-icon h-7 w-7" style="color: var(--accent);" viewBox="0 0 24 24">
+            <path d="M12 20s-7.5-4.7-7.5-10.5A4.5 4.5 0 0 1 12 6.2a4.5 4.5 0 0 1 7.5 3.3C19.5 15.3 12 20 12 20Z" />
+          </svg>`;
+        case 'leaf':
+          return `<svg class="svg-icon h-7 w-7" style="color: var(--accent);" viewBox="0 0 24 24">
+            <path d="M5 19C5 10.5 11.5 5 20 5c0 8.5-5.5 15-15 14Z" />
+            <path d="M5 19l8.5-8.5" />
+          </svg>`;
+        case 'compass':
+          return `<svg class="svg-icon h-7 w-7" style="color: var(--accent);" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" />
+            <polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5" />
+          </svg>`;
+        case 'moon':
+        default:
+          return `<svg class="svg-icon h-7 w-7" style="color: var(--accent);" viewBox="0 0 24 24">
+            <path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8a8.5 8.5 0 1 0 11.4 11.4Z" />
+          </svg>`;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* =========================================================================
+       THEME TOGGLE (PERSISTED IN localStorage)
+       ========================================================================= */
+    const THEME_STORAGE_KEY = 'winter-forest-theme';
+
+    function applyTheme(theme) {
+      const normalized = theme === 'morning' ? 'morning' : 'night';
+      document.documentElement.setAttribute('data-theme', normalized);
+      localStorage.setItem(THEME_STORAGE_KEY, normalized);
+
+      const toggleBtn = document.getElementById('theme-toggle');
+      if (!toggleBtn) return;
+
+      if (normalized === 'night') {
+        toggleBtn.innerHTML = `<svg class="svg-icon h-5 w-5" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+        </svg>`;
+      } else {
+        toggleBtn.innerHTML = `<svg class="svg-icon h-5 w-5" viewBox="0 0 24 24">
+          <path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8a8.5 8.5 0 1 0 11.4 11.4Z" />
+        </svg>`;
+      }
+    }
+
+    /* =========================================================================
+       SNOW CANVAS ANIMATION
+       ========================================================================= */
+    function initSnowCanvas() {
+      const canvas = document.getElementById('snow-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let width = (canvas.width = window.innerWidth);
+      let height = (canvas.height = window.innerHeight);
+
+      const flakeCount = Math.min(75, Math.max(32, Math.floor((width * height) / 26000)));
+      const flakes = Array.from({ length: flakeCount }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: 1.2 + Math.random() * 2.4,
+        vy: 0.45 + Math.random() * 0.85,
+        vx: -0.25 + Math.random() * 0.5,
+        drift: Math.random() * Math.PI * 2,
+      }));
+
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      }
+
+      window.addEventListener('resize', resize, { passive: true });
+
+      function step() {
+        ctx.clearRect(0, 0, width, height);
+        const snowColor = getComputedStyle(document.documentElement).getPropertyValue('--snow-color').trim() || 'rgba(255,255,255,0.75)';
+        ctx.fillStyle = snowColor;
+
+        for (const f of flakes) {
+          f.drift += 0.012;
+          f.x += f.vx + Math.sin(f.drift) * 0.25;
+          f.y += f.vy;
+
+          if (f.y > height + 8) {
+            f.y = -8;
+            f.x = Math.random() * width;
+          }
+          if (f.x > width + 8) f.x = -8;
+          if (f.x < -8) f.x = width + 8;
+
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        requestAnimationFrame(step);
+      }
+
+      requestAnimationFrame(step);
+    }
+
+    /* =========================================================================
+       MAP & SUB-TIMELINE LOGIC
+       ========================================================================= */
+    let activeIslandId = FOREST_ISLANDS[0].id;
+    const entryPerspectives = {}; // { [entryId]: 'then' | 'now' }
+
+    function showToast(text) {
+      const box = document.getElementById('toast-box');
+      if (!box) return;
+      box.textContent = text;
+      box.classList.add('visible');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        box.classList.remove('visible');
+      }, 2200);
+    }
+
+    function buildIslandButtonMarkup(island, isDesktop) {
+      const isSelected = island.id === activeIslandId;
+      const posStyle = isDesktop
+        ? `position: absolute; left: ${island.mapPos.left}%; top: ${island.mapPos.top}%; transform: translate(-50%, -50%);`
+        : '';
+
+      return `
+        <button
+          type="button"
+          class="game-island-btn ${isSelected ? 'is-selected' : ''}"
+          data-island-id="${escapeHtml(island.id)}"
+          style="${posStyle}"
+          aria-pressed="${isSelected}"
+        >
+          <div class="island-mound">
+            <span class="island-beacon" aria-hidden="true"></span>
+            <span class="island-step-badge">${escapeHtml(island.step)}</span>
+            ${renderIslandSvgIcon(island.icon)}
+          </div>
+          <div class="island-label-pill">
+            <div class="font-display text-xs font-bold leading-snug sm:text-sm">${escapeHtml(island.title)}</div>
+            <div class="mt-0.5 text-[11px]" style="color: var(--text-muted);">${island.entries.length} ${island.entries.length === 1 ? 'запись' : 'записи'}</div>
+          </div>
+        </button>
+      `;
+    }
+
+    function renderMapIslands() {
+      const desktopLayer = document.getElementById('desktop-islands-layer');
+      const mobileGrid = document.getElementById('mobile-islands-grid');
+
+      if (desktopLayer) {
+        desktopLayer.innerHTML = FOREST_ISLANDS.map((isl) => buildIslandButtonMarkup(isl, true)).join('');
+      }
+      if (mobileGrid) {
+        mobileGrid.innerHTML = FOREST_ISLANDS.map((isl) => buildIslandButtonMarkup(isl, false)).join('');
+      }
+
+      document.querySelectorAll('.game-island-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const clickedId = btn.dataset.islandId;
+          if (!clickedId) return;
+          activeIslandId = clickedId;
+          renderMapIslands();
+          renderSubTimeline();
+          const chosen = FOREST_ISLANDS.find((x) => x.id === clickedId);
+          if (chosen) {
+            showToast(`Островок: ${chosen.title}`);
+          }
+        });
+      });
+    }
+
+    function buildMediaBlock(entry) {
+      const hasUrl = typeof entry.mediaUrl === 'string' && entry.mediaUrl.trim().length > 0;
+      const fallbackUrl = `https://placehold.co/760x420/132732/eab676?text=${encodeURIComponent(entry.mediaType || 'Фото / Скриншот')}`;
+
+      return `
+        <figure class="overflow-hidden rounded-2xl border" style="border-color: var(--card-border); background: rgba(0, 0, 0, 0.16);">
+          <div class="flex items-center justify-between border-b px-3.5 py-2 text-xs" style="border-color: var(--card-border); color: var(--text-muted);">
+            <span class="inline-flex items-center gap-1.5 font-medium" style="color: var(--accent);">
+              <svg class="svg-icon h-4 w-4" viewBox="0 0 24 24">
+                <rect x="3" y="4" width="18" height="16" rx="3" />
+                <circle cx="9" cy="10" r="1.5" />
+                <path d="M21 15l-5-5L5 20" />
+              </svg>
+              <span>${escapeHtml(entry.mediaType || 'Фото / скриншот')}</span>
+            </span>
+            <span>${hasUrl ? 'файл подключён' : 'слот для фото / скрина'}</span>
+          </div>
+          <div class="relative flex min-h-[190px] items-center justify-center p-3">
+            <img
+              src="${hasUrl ? escapeHtml(entry.mediaUrl) : fallbackUrl}"
+              alt="${escapeHtml(entry.mediaCaption || entry.quote)}"
+              class="max-h-72 w-full rounded-xl object-cover"
+              onerror="this.onerror=null;this.src='${fallbackUrl}';"
+            />
+          </div>
+          <figcaption class="px-4 pb-3.5 text-xs leading-relaxed" style="color: var(--text-muted);">
+            ${escapeHtml(entry.mediaCaption || '')}
+          </figcaption>
+        </figure>
+      `;
+    }
+
+    function renderSubTimeline() {
+      const island = FOREST_ISLANDS.find((x) => x.id === activeIslandId) || FOREST_ISLANDS[0];
+      const headerEl = document.getElementById('sub-timeline-header');
+      const cardsEl = document.getElementById('sub-timeline-cards');
+
+      if (headerEl) {
+        headerEl.innerHTML = `
+          <div>
+            <div class="mb-1.5 inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium" style="background: var(--accent-soft); color: var(--accent);">
+              <span>Островок ${escapeHtml(island.step)}</span>
+              <span>·</span>
+              <span>${escapeHtml(island.title)}</span>
+            </div>
+            <h2 class="text-xl font-bold sm:text-2xl">${escapeHtml(island.title)}</h2>
+            <p class="mt-1 text-sm" style="color: var(--text-muted);">${escapeHtml(island.subtitle)}</p>
+          </div>
+          <div class="font-hand text-xl sm:text-2xl" style="color: var(--accent);">
+            нажми на другой островок сверху, чтобы сменить главу
+          </div>
+        `;
+      }
+
+      if (cardsEl) {
+        cardsEl.innerHTML = island.entries.map((entry, index) => {
+          const mode = entryPerspectives[entry.id] || 'then';
+          const activeStory = mode === 'now' ? entry.nowText : entry.thenText;
+
+          return `
+            <article class="glass-elevated relative rounded-3xl p-5 sm:p-6 md:pl-16" data-entry-id="${escapeHtml(entry.id)}">
+              <!-- Timeline node marker -->
+              <span
+                class="mb-3 inline-flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold md:absolute md:left-2.5 md:top-6 md:mb-0"
+                style="background: var(--accent); color: var(--accent-ink);"
+                aria-hidden="true"
+              >
+                ${index + 1}
+              </span>
+
+              <!-- Exact date & location -->
+              <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <span class="rounded-full px-3 py-1 text-xs font-medium" style="background: var(--accent-soft); color: var(--accent);">
+                  ${escapeHtml(entry.date)}
+                </span>
+                <span class="text-xs" style="color: var(--text-muted);">${escapeHtml(entry.place || '')}</span>
+              </div>
+
+              <!-- Quote block -->
+              <blockquote class="mb-5 rounded-2xl border-l-2 px-4 py-3" style="border-color: var(--accent); background: rgba(255, 255, 255, 0.03);">
+                <p class="font-hand text-2xl leading-snug sm:text-[1.7rem]" style="color: var(--accent);">
+                  ${escapeHtml(entry.quote)}
+                </p>
+              </blockquote>
+
+              <!-- Two-column layout: Photo/Screenshot + Perspective Toggle -->
+              <div class="grid items-start gap-5 lg:grid-cols-12">
+                <div class="lg:col-span-6">
+                  ${buildMediaBlock(entry)}
+                </div>
+
+                <div class="flex flex-col justify-between rounded-2xl border p-4 sm:p-5 lg:col-span-6" style="border-color: var(--card-border); background: rgba(255, 255, 255, 0.02);">
+                  <div>
+                    <div class="mb-4 inline-flex flex-wrap gap-1 rounded-full p-1" style="background: var(--bg-top); border: 1px solid var(--card-border);" role="group" aria-label="Выбор взгляда на воспоминание">
+                      <button
+                        type="button"
+                        class="perspective-toggle-btn rounded-full px-3.5 py-1.5 text-xs font-medium transition"
+                        data-mode="then"
+                        style="${mode === 'then' ? 'background: var(--accent); color: var(--accent-ink);' : 'color: var(--text-muted);'}"
+                      >
+                        Что было тогда
+                      </button>
+                      <button
+                        type="button"
+                        class="perspective-toggle-btn rounded-full px-3.5 py-1.5 text-xs font-medium transition"
+                        data-mode="now"
+                        style="${mode === 'now' ? 'background: var(--accent); color: var(--accent-ink);' : 'color: var(--text-muted);'}"
+                      >
+                        Что я думаю об этом сейчас
+                      </button>
+                    </div>
+
+                    <p class="story-copy text-sm leading-relaxed sm:text-[0.98rem]" style="color: var(--text-main);">
+                      ${escapeHtml(activeStory)}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        cardsEl.querySelectorAll('article[data-entry-id]').forEach((card) => {
+          const entryId = card.dataset.entryId;
+          const entryObj = island.entries.find((e) => e.id === entryId);
+          if (!entryObj) return;
+
+          const storyEl = card.querySelector('.story-copy');
+          card.querySelectorAll('.perspective-toggle-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const selectedMode = btn.dataset.mode === 'now' ? 'now' : 'then';
+              entryPerspectives[entryId] = selectedMode;
+              if (storyEl) {
+                storyEl.textContent = selectedMode === 'now' ? entryObj.nowText : entryObj.thenText;
+              }
+              card.querySelectorAll('.perspective-toggle-btn').forEach((b) => {
+                const isActive = b.dataset.mode === selectedMode;
+                b.style.background = isActive ? 'var(--accent)' : 'transparent';
+                b.style.color = isActive ? 'var(--accent-ink)' : 'var(--text-muted)';
+              });
+            });
+          });
+        });
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'night';
+      applyTheme(savedTheme);
+
+      document.getElementById('theme-toggle')?.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme') || 'night';
+        applyTheme(current === 'night' ? 'morning' : 'night');
+      });
+
+      const mobileBtn = document.getElementById('mobile-menu-btn');
+      const mobileDrawer = document.getElementById('mobile-nav-drawer');
+	  mobileBtn?.addEventListener('click', () => {
+        const expanded = mobileBtn.getAttribute('aria-expanded') === 'true';
+        mobileBtn.setAttribute('aria-expanded', String(!expanded));
+        mobileDrawer?.classList.toggle('hidden');
+      });
+
+      initSnowCanvas();
+      renderMapIslands();
+      renderSubTimeline();
+    });
+  </script>
+</body>
+</html>
