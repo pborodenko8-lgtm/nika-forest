@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="night">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Лесная фонотека · Наш зимний лес</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Comfortaa:wght@500;600;700&family=Rubik:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Comfortaa', 'Rubik', 'sans-serif'],
+            sans: ['Rubik', 'sans-serif'],
+            hand: ['Caveat', 'cursive'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Цветовые токены ночной и утренней тем зимнего леса */
+    :root,
+    [data-theme="night"] {
+      --bg-top: #0b141a;
+      --bg-mid: #102029;
+      --bg-bottom: #162b34;
+      --card-bg: rgba(18, 34, 43, 0.8);
+      --card-elevated: rgba(23, 43, 54, 0.92);
+      --paper-bg: rgba(25, 45, 56, 0.88);
+      --card-border: rgba(167, 207, 224, 0.16);
+      --text-main: #edf5f8;
+      --text-muted: #9eb7c4;
+      --accent: #eab676;
+      --accent-strong: #f2c48a;
+      --accent-ink: #131c21;
+      --accent-soft: rgba(234, 182, 118, 0.15);
+      --anniversary-glow: rgba(246, 194, 112, 0.34);
+      --tree-1: #0c1920;
+      --tree-2: #081217;
+      --snow-color: rgba(236, 246, 252, 0.78);
+      --shadow: 0 18px 44px rgba(3, 9, 13, 0.45);
+    }
+
+    [data-theme="morning"] {
+      --bg-top: #dcebf2;
+      --bg-mid: #eaf3f7;
+      --bg-bottom: #f7efe4;
+      --card-bg: rgba(255, 252, 247, 0.85);
+      --card-elevated: rgba(255, 254, 250, 0.96);
+      --paper-bg: rgba(255, 253, 249, 0.99);
+      --card-border: rgba(45, 76, 92, 0.16);
+      --text-main: #1b2d36;
+      --text-muted: #55707d;
+      --accent: #c97b2b;
+      --accent-strong: #b4691e;
+      --accent-ink: #fffaf2;
+      --accent-soft: rgba(201, 123, 43, 0.14);
+      --anniversary-glow: rgba(214, 136, 42, 0.28);
+      --tree-1: #b8d1de;
+      --tree-2: #9ab9ca;
+      --snow-color: rgba(255, 255, 255, 0.85);
+      --shadow: 0 16px 38px rgba(36, 65, 80, 0.12);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Rubik', sans-serif;
+      color: var(--text-main);
+      background: linear-gradient(175deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bottom) 100%);
+      transition: background 0.75s ease, color 0.35s ease;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Comfortaa', 'Rubik', sans-serif;
+    }
+
+    .font-hand {
+      font-family: 'Caveat', cursive;
+    }
+
+    .svg-icon {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.65;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Холст снега и слой летающих нот */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    #notes-layer {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 18;
+      overflow: hidden;
+    }
+
+    .floating-note {
+      position: fixed;
+      bottom: -36px;
+      font-family: 'Comfortaa', sans-serif;
+      font-weight: 700;
+      color: var(--accent);
+      text-shadow: 0 0 14px var(--anniversary-glow);
+      opacity: 0;
+      user-select: none;
+      animation: noteFloatUp var(--dur, 4.4s) ease-out forwards;
+    }
+
+    @keyframes noteFloatUp {
+      0% {
+        transform: translate3d(0, 0, 0) rotate(-6deg) scale(0.85);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.92;
+      }
+      65% {
+        transform: translate3d(var(--drift, 24px), -55vh, 0) rotate(9deg) scale(1.06);
+        opacity: 0.78;
+      }
+      100% {
+        transform: translate3d(calc(var(--drift, 24px) * -0.5), -106vh, 0) rotate(-4deg) scale(0.95);
+        opacity: 0;
+      }
+    }
+
+    .glass-panel {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+      transition: background 0.65s ease, border-color 0.5s ease;
+    }
+
+    .glass-elevated {
+      background: var(--card-elevated);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: var(--shadow);
+      transition: background 0.65s ease, border-color 0.5s ease;
+    }
+
+    /* Проигрыватель и зона сброса пластинки */
+    .turntable-deck {
+      position: relative;
+      border-radius: 30px;
+      border: 1.5px solid var(--accent);
+      background:
+        radial-gradient(circle at top right, var(--accent-soft), transparent 60%),
+        radial-gradient(circle at bottom left, var(--anniversary-glow), transparent 65%),
+        var(--card-elevated);
+      box-shadow: var(--shadow), 0 0 38px var(--anniversary-glow);
+      transition: background 0.75s ease, border-color 0.5s ease, box-shadow 0.75s ease;
+    }
+
+    .drop-zone {
+      position: relative;
+      width: 224px;
+      height: 224px;
+      border-radius: 50%;
+      padding: 10px;
+      background: rgba(9, 18, 24, 0.45);
+      border: 2px dashed var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.35s ease;
+    }
+
+    .drop-zone.is-drag-over {
+      transform: scale(1.05);
+      border-style: solid;
+      border-color: var(--accent);
+      box-shadow: 0 0 34px var(--anniversary-glow);
+    }
+
+    .platter-disc {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background:
+        repeating-radial-gradient(
+          circle at 50% 50%,
+          rgba(255, 255, 255, 0.04) 0px,
+          rgba(255, 255, 255, 0.04) 2px,
+          rgba(10, 15, 19, 0.92) 3px,
+          rgba(10, 15, 19, 0.92) 6px
+        );
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.75), 0 12px 26px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: spinVinyl 5.2s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .platter-disc.is-spinning {
+      animation-play-state: running;
+    }
+
+    @keyframes spinVinyl {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .platter-label {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: var(--vinyl-color, #eab676);
+      color: #131c21;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6px;
+      box-shadow: 0 0 0 5px rgba(10, 15, 19, 0.88), 0 0 18px var(--anniversary-glow);
+      transition: background 0.5s ease;
+    }
+
+    .platter-spindle {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #0d151a;
+      border: 2px solid rgba(255, 255, 255, 0.72);
+      margin-top: 4px;
+    }
+
+    .tonearm {
+      position: absolute;
+      top: -6px;
+      right: -10px;
+      width: 84px;
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #9fb2bd, #dce7ee);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+      transform-origin: 74px 6px;
+      transform: rotate(-28deg);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .tonearm::before {
+      content: '';
+      position: absolute;
+      right: -6px;
+      top: -5px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #22323c;
+      border: 2px solid #b6c7d1;
+    }
+
+    .tonearm.is-playing {
+      transform: rotate(6deg);
+    }
+
+    /* Карточки пластинок */
+    .vinyl-card {
+      position: relative;
+      border-radius: 26px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 20px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+      cursor: grab;
+      user-select: none;
+      touch-action: pan-y;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.3s ease, background 0.65s ease;
+    }
+
+    .vinyl-card:active {
+      cursor: grabbing;
+    }
+
+    .vinyl-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--vinyl-accent, var(--accent));
+    }
+
+    .vinyl-card.is-active {
+      border-color: var(--vinyl-accent, var(--accent));
+      box-shadow: var(--shadow), 0 0 28px var(--anniversary-glow);
+    }
+
+    .vinyl-card.is-dragging {
+      opacity: 0.6;
+      transform: scale(0.97);
+    }
+
+    /* Плавающий виниловый призрак при перетаскивании мышью или пальцем */
+    .drag-ghost-disc {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background:
+        repeating-radial-gradient(
+          circle at 50% 50%,
+          rgba(255, 255, 255, 0.08) 0px,
+          rgba(255, 255, 255, 0.08) 2px,
+          rgba(10, 15, 19, 0.94) 3px,
+          rgba(10, 15, 19, 0.94) 6px
+        );
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.48), 0 0 24px var(--anniversary-glow);
+      transform: translate3d(-999px, -999px, 0);
+    }
+
+    .drag-ghost-disc.is-visible {
+      display: flex;
+    }
+
+    .drag-ghost-center {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--vinyl-color, var(--accent));
+      border: 5px solid rgba(10, 15, 19, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #131c21;
+    }
+
+    .mini-vinyl {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background:
+        repeating-radial-gradient(
+          circle at 50% 50%,
+          rgba(255, 255, 255, 0.05) 0px,
+          rgba(255, 255, 255, 0.05) 2px,
+          rgba(12, 18, 22, 0.9) 3px,
+          rgba(12, 18, 22, 0.9) 5px
+        );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.32);
+    }
+
+    .mini-vinyl-center {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--vinyl-accent, var(--accent));
+      border: 4px solid rgba(12, 18, 22, 0.88);
+    }
+
+    .lyric-stage {
+      border-radius: 24px;
+      background: var(--paper-bg);
+      border: 1px solid var(--card-border);
+      padding: 22px 24px;
+      transition: background 0.65s ease, border-color 0.4s ease;
+    }
+
+    .lyric-pop {
+      animation: lyricReveal 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes lyricReveal {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .forest-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .forest-input {
+      width: 100%;
+      border-radius: 16px;
+      border: 1px solid var(--card-border);
+      background: var(--paper-bg);
+      color: var(--text-main);
+      padding: 11px 14px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .forest-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .color-dot-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.2s ease;
+    }
+
+    .color-dot-btn:hover {
+      transform: scale(1.1);
+    }
+
+    .color-dot-btn.is-selected {
+      border-color: var(--text-main);
+      transform: scale(1.12);
+    }
+
+    .forest-silhouette {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 150px;
+      pointer-events: none;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body class="pb-36">
+  <!-- Холст снега и слой летающих музыкальных нот -->
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+  <div id="notes-layer" aria-hidden="true"></div>
+
+  <!-- Верхняя навигационная панель -->
+  <header class="sticky top-0 z-40 px-4 pt-3">
+    <div class="glass-panel mx-auto flex max-w-6xl items-center justify-between rounded-full px-4 py-2.5 sm:px-6">
+      <a href="index.html" class="font-display flex items-center gap-2.5 text-base font-bold tracking-tight sm:text-lg" style="color: var(--text-main);">
+        <svg class="svg-icon h-6 w-6" style="color: var(--accent);" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3L6.5 11H10L5.5 17.5H18.5L14 11H17.5L12 3Z" />
+          <path d="M12 17.5V21" />
+        </svg>
+        <span>Наш лес</span>
+      </a>
+
+      <nav aria-label="Основная навигация" class="hidden md:block">
+        <ul class="flex items-center gap-1.5 text-sm font-medium">
+          <li><a href="index.html" class="rounded-full px-3.5 py-2 transition hover:opacity-85" style="color: var(--text-muted);">Лес</a></li>
+          <li><a href="book.html" class="rounded-full px-3.5 py-2 transition hover:opacity-85" style="color: var(--text-muted);">Книга</a></li>
+          <li><a href="sleep.html" class="rounded-full px-3.5 py-2 transition hover:opacity-85" style="color: var(--text-muted);">Сон</a></li>
+          <li><a href="timeline.html" class="rounded-full px-3.5 py-2 transition hover:opacity-85" style="color: var(--text-muted);">Тропинка</a></li>
+          <li><a href="eyes.html" class="rounded-full px-3.5 py-2 transition hover:opacity-85" style="color: var(--text-muted);">Наши глаза</a></li>
+          <li><a href="tea.html" class="rounded-full px-3.5 py-2 transition hover:opacity-85" style="color: var(--text-muted);">Чайная</a></li>
+          <li><a href="music.html" aria-current="page" class="rounded-full px-3.5 py-2 font-semibold" style="background: var(--accent-soft); color: var(--accent);">Пластинки</a></li>
+          <li><a href="letters.html" class="rounded-full px-3.5 py-2 transition hover:opacity-85" style="color: var(--text-muted);">Почта</a></li>
+        </ul>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button
+          id="theme-toggle"
+          type="button"
+          class="glass-elevated flex h-10 w-10 items-center justify-center rounded-full transition hover:scale-105"
+          style="color: var(--accent);"
+          aria-label="Переключить тему ночь/утро"
+          title="Переключить тему"
+        ></button>
+
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          class="glass-elevated flex h-10 w-10 items-center justify-center rounded-full md:hidden"
+          style="color: var(--text-main);"
+          aria-expanded="false"
+          aria-controls="mobile-nav-drawer"
+          aria-label="Открыть меню"
+        >
+          <svg class="svg-icon h-5 w-5" viewBox="0 0 24 24">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Выдвижное меню для мобильных устройств -->
+    <div id="mobile-nav-drawer" class="glass-elevated mx-auto mt-2 hidden max-w-6xl rounded-3xl p-3 md:hidden">
+      <ul class="flex flex-col gap-1 text-sm font-medium">
+        <li><a href="index.html" class="block rounded-2xl px-4 py-2.5" style="color: var(--text-muted);">Лес</a></li>
+        <li><a href="book.html" class="block rounded-2xl px-4 py-2.5" style="color: var(--text-muted);">Книга</a></li>
+        <li><a href="sleep.html" class="block rounded-2xl px-4 py-2.5" style="color: var(--text-muted);">Сон</a></li>
+        <li><a href="timeline.html" class="block rounded-2xl px-4 py-2.5" style="color: var(--text-muted);">Тропинка</a></li>
+        <li><a href="eyes.html" class="block rounded-2xl px-4 py-2.5" style="color: var(--text-muted);">Наши глаза</a></li>
+        <li><a href="tea.html" class="block rounded-2xl px-4 py-2.5" style="color: var(--text-muted);">Чайная</a></li>
+        <li><a href="music.html" aria-current="page" class="block rounded-2xl px-4 py-2.5 font-semibold" style="background: var(--accent-soft); color: var(--accent);">Пластинки</a></li>
+        <li><a href="letters.html" class="block rounded-2xl px-4 py-2.5" style="color: var(--text-muted);">Почта</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="relative z-10 mx-auto max-w-6xl px-4 pt-8 sm:px-6 sm:pt-10">
+    <!-- Заголовок страницы -->
+    <section class="mb-9 text-center">
+      <p class="font-hand mb-1 text-2xl sm:text-3xl" style="color: var(--accent);">
+        перетащи пластинку на диск и послушай строчку
+      </p>
+      <h1 class="text-2xl font-bold tracking-tight sm:text-4xl lg:text-[2.65rem]">
+        Лесная фонотека
+      </h1>
+      <p class="mx-auto mt-3 max-w-2xl text-sm leading-relaxed sm:text-base" style="color: var(--text-muted);">
+        Перетащи любую пластинку на проигрыватель — лес окрасится в её цвет, полетят нотки и откроется строчка из песни.
+      </p>
+    </section>
+
+    <!-- Интерактивный виниловый проигрыватель -->
+    <section class="turntable-deck mb-10 p-6 sm:p-8" aria-label="Виниловый проигрыватель">
+      <div class="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+        <div class="flex flex-col items-center lg:col-span-5">
+          <div id="turntable-dropzone" class="drop-zone" role="region" aria-label="Зона для перетаскивания пластинки">
+            <div id="platter-disc" class="platter-disc">
+              <div id="platter-label" class="platter-label">
+                <span id="platter-label-text" class="text-[11px] font-bold leading-tight">тишина</span>
+                <span class="platter-spindle"></span>
+              </div>
+            </div>
+            <div id="tonearm" class="tonearm"></div>
+          </div>
+
+          <p class="mt-3 text-center text-xs" style="color: var(--text-muted);">
+            Перетащи карточку пластинки сюда или нажми «Поставить»
+          </p>
+
+          <div class="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+            <button
+              id="btn-toggle-play"
+              type="button"
+              class="rounded-full px-5 py-2 text-sm font-semibold transition hover:scale-[1.02]"
+              style="background: var(--accent); color: var(--accent-ink);"
+            >
+              Пауза / Пуск
+            </button>
+            <button
+              id="btn-reset-palette"
+              type="button"
+              class="glass-elevated rounded-full px-4 py-2 text-xs font-medium transition hover:opacity-90"
+              style="color: var(--text-main);"
+            >
+              Вернуть цвет леса
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="active-vinyl-badge" class="forest-badge">Пластинка не выбрана</span>
+            <span id="active-vinyl-mood" class="text-xs" style="color: var(--text-muted);">
+              Настрой лесной фон одним движением
+            </span>
+          </div>
+
+          <h2 id="active-vinyl-title" class="mt-3 text-xl font-bold sm:text-2xl">
+            Выбери или перетащи пластинку
+          </h2>
+          <p id="active-vinyl-artist" class="text-sm" style="color: var(--text-muted);">
+            Каждая пластинка задаёт свой оттенок вечера и свою строчку
+          </p>
+
+          <div id="lyric-stage" class="lyric-stage mt-5">
+            <p class="text-xs font-semibold uppercase tracking-wider" style="color: var(--text-muted);">
+              Строчка из песни
+            </p>
+            <blockquote id="active-lyric-line" class="font-hand mt-2 text-3xl leading-snug sm:text-4xl" style="color: var(--accent);">
+              «Когда за окном падает снег, у каждой ночи появляется свой голос»
+            </blockquote>
+            <p id="active-lyric-note" class="mt-2 text-sm" style="color: var(--text-muted);">
+              Перетащи пластинку на диск или нажми «Поставить» на любой карточке ниже.
+            </p>
+          </div>
+
+          <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button
+                id="btn-next-lyric"
+                type="button"
+                class="glass-elevated rounded-full px-4 py-2 text-xs font-semibold transition hover:scale-[1.02]"
+                style="color: var(--accent); border-color: var(--accent);"
+              >
+                Другая строчка
+              </button>
+              <button
+                id="btn-toggle-embed"
+                type="button"
+                class="glass-elevated hidden rounded-full px-4 py-2 text-xs font-semibold transition hover:scale-[1.02]"
+                style="color: var(--text-main);"
+              >
+                Плеер Spotify
+              </button>
+              <a
+                id="active-spotify-link"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="hidden items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition hover:scale-[1.02]"
+                style="background: var(--accent); color: var(--accent-ink);"
+              >
+                <span>Открыть в Spotify</span>
+              </a>
+            </div>
+
+            <label class="inline-flex cursor-pointer items-center gap-2 text-xs" style="color: var(--text-muted);">
+              <input id="sound-toggle" type="checkbox" checked class="accent-[var(--accent)]" />
+              <span>Мягкий звук нот</span>
+            </label>
+          </div>
+
+          <div id="spotify-embed-wrap" class="mt-4 hidden overflow-hidden rounded-2xl border" style="border-color: var(--card-border);">
+            <iframe
+              id="spotify-embed-frame"
+              src=""
+              width="100%"
+              height="80"
+              frameBorder="0"
+              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+              loading="lazy"
+              title="Встроенный плеер Spotify"
+              class="block w-full"
+            ></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Полка с пластинками -->
+    <section class="mb-10" aria-label="Коллекция пластинок">
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold sm:text-2xl">Пластинки на полке</h2>
+          <p class="mt-1 text-sm" style="color: var(--text-muted);">
+            Перетаскивай карточки на проигрыватель или запускай в один клик.
+          </p>
+        </div>
+        <span id="vinyl-count-badge" class="forest-badge">6 пластинок</span>
+      </div>
+
+      <div id="vinyl-grid" class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3"></div>
+    </section>
+
+    <!-- Форма добавления собственной пластинки -->
+    <section class="glass-panel rounded-3xl p-6 sm:p-8" aria-label="Добавить свою пластинку">
+      <span class="forest-badge">Своя пластинка</span>
+      <h2 class="mt-2 text-xl font-bold sm:text-2xl">Добавить пластинку в фонотеку</h2>
+      <p class="mt-1 text-sm" style="color: var(--text-muted);">
+        Укажи название, строчку из песни и оттенок фона — пластинка сразу появится на полке и сохранится в браузере.
+      </p>
+
+      <form id="add-vinyl-form" class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+          <label for="vinyl-title-input" class="mb-1.5 block text-xs font-semibold" style="color: var(--text-muted);">
+            Название пластинки / трека
+          </label>
+          <input id="vinyl-title-input" type="text" required placeholder="Например: Зимний трамвай" class="forest-input" />
+        </div>
+
+        <div>
+          <label for="vinyl-artist-input" class="mb-1.5 block text-xs font-semibold" style="color: var(--text-muted);">
+            Исполнитель или настроение
+          </label>
+          <input id="vinyl-artist-input" type="text" placeholder="Например: Тихий вечер вдвоём" class="forest-input" />
+        </div>
+
+        <div class="sm:col-span-2">
+          <label for="vinyl-lyric-input" class="mb-1.5 block text-xs font-semibold" style="color: var(--text-muted);">
+            Строчка из песни
+          </label>
+          <input id="vinyl-lyric-input" type="text" required placeholder="Например: Мы остаёмся там, где свет не гаснет..." class="forest-input" />
+        </div>
+
+        <div>
+          <label for="vinyl-spotify-input" class="mb-1.5 block text-xs font-semibold" style="color: var(--text-muted);">
+            Ссылка на Spotify (необязательно)
+          </label>
+          <input id="vinyl-spotify-input" type="url" placeholder="https://open.spotify.com/track/..." class="forest-input" />
+        </div>
+
+        <div>
+          <span class="mb-1.5 block text-xs font-semibold" style="color: var(--text-muted);">
+            Цветовая гамма фона
+          </span>
+          <div id="palette-picker" class="flex flex-wrap items-center gap-2.5 pt-1"></div>
+        </div>
+
+        <div class="sm:col-span-2 pt-1">
+          <button
+            type="submit"
+            class="rounded-full px-6 py-2.5 text-sm font-semibold transition hover:scale-[1.02]"
+            style="background: var(--accent); color: var(--accent-ink);"
+          >
+            Поставить на полку
+          </button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <!-- Нижний силуэт зимнего леса -->
+  <svg class="forest-silhouette" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="var(--tree-1)" d="M0,220 L0,160 L35,120 L70,165 L110,95 L155,160 L205,110 L255,175 L310,130 L365,180 L430,105 L485,165 L540,125 L600,185 L665,115 L725,170 L790,100 L850,165 L915,120 L975,180 L1040,95 L1105,160 L1165,125 L1225,175 L1290,105 L1350,165 L1405,130 L1440,165 L1440,220 Z" />
+    <path fill="var(--tree-2)" d="M0,220 L0,190 L50,145 L100,195 L150,130 L210,190 L275,150 L335,200 L405,140 L470,195 L535,155 L610,205 L685,135 L750,195 L820,150 L890,200 L960,140 L1030,195 L1100,155 L1175,200 L1245,135 L1315,190 L1380,150 L1440,190 L1440,220 Z" />
+  </svg>
+
+  <!-- Плавающий виниловый призрак при перетаскивании -->
+  <div id="drag-ghost-disc" class="drag-ghost-disc" aria-hidden="true">
+    <div id="drag-ghost-center" class="drag-ghost-center">♪</div>
+  </div>
+
+  <script>
+    const THEME_STORAGE_KEY = 'winter-forest-theme';
+    const CUSTOM_VINYLS_KEY = 'winter-forest-custom-vinyls';
+
+    const PALETTES = {
+      amber: {
+        name: 'Янтарный закат',
+        accent: '#f0b66b',
+        soft: 'rgba(240, 182, 107, 0.18)',
+        glow: 'rgba(240, 182, 107, 0.36)',
+        night: ['#1a120b', '#2b1b10', '#3d2414'],
+        morning: ['#f5e6d3', '#faefe1', '#fff8ee'],
+      },
+      plum: {
+        name: 'Сумеречная слива',
+        accent: '#d89be8',
+        soft: 'rgba(216, 155, 232, 0.18)',
+        glow: 'rgba(196, 125, 219, 0.36)',
+        night: ['#140d1f', '#221536', '#311d4a'],
+        morning: ['#ece2f7', '#f4edf9', '#fbf7fe'],
+      },
+      rose: {
+        name: 'Тёплый румянец',
+        accent: '#f29cb0',
+        soft: 'rgba(242, 156, 176, 0.18)',
+        glow: 'rgba(235, 130, 156, 0.36)',
+        night: ['#1c0e15', '#301623', '#421d2e'],
+        morning: ['#f7e1e7', '#fbf0f3', '#fff9fa'],
+      },
+      pine: {
+        name: 'Хвойный изумруд',
+        accent: '#7cd4a6',
+        soft: 'rgba(124, 212, 166, 0.18)',
+        glow: 'rgba(102, 204, 152, 0.34)',
+        night: ['#091a15', '#0f2b22', '#163c2f'],
+        morning: ['#dcf2e7', '#eaf7f0', '#f5fcf8'],
+      },
+      frost: {
+        name: 'Зимний иней',
+        accent: '#8cd4f5',
+        soft: 'rgba(140, 212, 245, 0.18)',
+        glow: 'rgba(116, 198, 240, 0.35)',
+        night: ['#091722', '#102638', '#17364f'],
+        morning: ['#dceefa', '#ebf5fc', '#f7fbfe'],
+      },
+      honey: {
+        name: 'Пряный мёд',
+        accent: '#f5c76b',
+        soft: 'rgba(245, 199, 107, 0.18)',
+        glow: 'rgba(242, 189, 82, 0.36)',
+        night: ['#1c1509', '#2e220e', '#402f12'],
+        morning: ['#f7ebd2', '#fcf3e1', '#fffaf0'],
+      },
+    };
+
+    const DEFAULT_VINYLS = [
+      {
+        id: 'track-1',
+        title: 'Смотри душой',
+        artist: 'Трек 01 · Spotify',
+        palette: 'plum',
+        spotifyUrl: 'https://open.spotify.com/track/7kSK9GecXk8flDpY7w60UH?si=6e7eed27483e4c77',
+        lyrics: [
+          'ты же видишь я теряюсь в этой близости',
+          
+        ],
+      },
+      
+     
+      {
+        id: 'track-3',
+        title: 'I Wanna Be Yours',
+        artist: 'Трек 03 · Spotify',
+        palette: 'amber',
+        spotifyUrl: 'https://open.spotify.com/track/5XeFesFbtLpXzIVDNQP22n?si=2ddf345731a04308',
+        lyrics: [
+          'I wanna be yours',
+         
+        ],
+      },
+      {
+        id: 'track-4',
+        title: 'Трамвай',
+        artist: 'Трек 04 · Spotify',
+        palette: 'honey',
+        spotifyUrl: 'https://open.spotify.com/track/6JjnLlmLsSzGt0hYFnfnyC?si=2c0b0f46f02d400f',
+        lyrics: [
+          'я буду чай, потом - тебя',
+          ,
+        ],
+      },
+      {
+        id: 'track-5',
+        title: 'we fell in love in october',
+        artist: 'Трек 05 · Spotify',
+        palette: 'pine',
+        spotifyUrl: 'https://open.spotify.com/track/6IPwKM3fUUzlElbvKw2sKl?si=92ca752808cd4c1c',
+        lyrics: [
+          'we fell in love in october',
+          ,
+        ],
+      },
+      {
+        id: 'track-6',
+        title: 'I Kissed A Girl',
+        artist: 'Трек 06 · Spotify',
+        palette: 'rose',
+        spotifyUrl: 'https://open.spotify.com/track/1pXrR5Y9OgcIV2JEAl2lCB?si=a574a2ea5c0f4310',
+        lyrics: [
+          'I Kissed A Girl',
+          'яркая нота посреди зимней тишины',
+          'ещё одна пластинка в нашей лесной коллекции',
+        ],
+      },
+    ];
+
+    let allVinyls = [];
+    let currentVinyl = null;
+    let isPlaying = false;
+    let lyricIndex = 0;
+    let noteTimer = null;
+    let selectedCreatePalette = 'amber';
+    let audioCtx = null;
+    let embedVisible = false;
+
+    /**
+     * Экранирует пользовательские строки перед вставкой в HTML.
+     */
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /**
+     * Проверяет и нормализует безопасную http/https ссылку.
+     */
+    function sanitizeUrl(rawUrl) {
+      if (!rawUrl) return '';
+      try {
+        const parsed = new URL(String(rawUrl).trim());
+        if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+          return parsed.href;
+        }
+        return '';
+      } catch (_) {
+        return '';
+      }
+    }
+
+    /**
+     * Преобразует ссылку Spotify в адрес встроенного плеера embed.
+     */
+    function toSpotifyEmbedUrl(rawUrl) {
+      const safeUrl = sanitizeUrl(rawUrl);
+      if (!safeUrl) return '';
+      try {
+        const parsed = new URL(safeUrl);
+        if (!parsed.hostname.includes('spotify.com')) return '';
+        const parts = parsed.pathname.split('/').filter(Boolean);
+        const embedIdx = parts.indexOf('embed');
+        const cleanParts = embedIdx >= 0 ? parts.slice(embedIdx + 1) : parts;
+        const type = cleanParts[0];
+        const id = cleanParts[1];
+        if (['track', 'album', 'playlist', 'episode'].includes(type) && id) {
+          return `https://open.spotify.com/embed/${type}/${encodeURIComponent(id)}?utm_source=generator`;
+        }
+        return '';
+      } catch (_) {
+        return '';
+      }
+    }
+
+    /**
+     * Обновляет кнопку и iframe встроенного плеера Spotify.
+     */
+    function updateSpotifyEmbedUi() {
+      const toggleBtn = document.getElementById('btn-toggle-embed');
+      const wrap = document.getElementById('spotify-embed-wrap');
+      const frame = document.getElementById('spotify-embed-frame');
+      const embedUrl = currentVinyl ? toSpotifyEmbedUrl(currentVinyl.spotifyUrl) : '';
+
+      if (!toggleBtn || !wrap || !frame) return;
+
+      if (!embedUrl) {
+        toggleBtn.classList.add('hidden');
+        wrap.classList.add('hidden');
+        frame.src = '';
+        embedVisible = false;
+        return;
+      }
+
+      toggleBtn.classList.remove('hidden');
+      toggleBtn.textContent = embedVisible ? 'Скрыть плеер' : 'Плеер Spotify';
+
+      if (embedVisible) {
+        if (frame.src !== embedUrl) {
+          frame.src = embedUrl;
+        }
+        wrap.classList.remove('hidden');
+      } else {
+        wrap.classList.add('hidden');
+      }
+    }
+
+    /**
+     * Плавно окрашивает градиент фона, акценты и свечение под выбранную палитру пластинки.
+     */
+    function applyVinylPalette(paletteKey) {
+      const pal = PALETTES[paletteKey] || PALETTES.amber;
+      const mode = document.documentElement.getAttribute('data-theme') === 'morning' ? 'morning' : 'night';
+      const [top, mid, bottom] = pal[mode];
+      const root = document.documentElement;
+
+      root.style.setProperty('--bg-top', top);
+      root.style.setProperty('--bg-mid', mid);
+      root.style.setProperty('--bg-bottom', bottom);
+      root.style.setProperty('--accent', pal.accent);
+      root.style.setProperty('--accent-soft', pal.soft);
+      root.style.setProperty('--anniversary-glow', pal.glow);
+      root.style.setProperty('--vinyl-color', pal.accent);
+    }
+
+    /**
+     * Возвращает стандартные цвета зимнего леса для активной темы.
+     */
+    function resetForestPalette() {
+      const mode = document.documentElement.getAttribute('data-theme') === 'morning' ? 'morning' : 'night';
+      const root = document.documentElement;
+      if (mode === 'morning') {
+        root.style.setProperty('--bg-top', '#dcebf2');
+        root.style.setProperty('--bg-mid', '#eaf3f7');
+        root.style.setProperty('--bg-bottom', '#f7efe4');
+        root.style.setProperty('--accent', '#c97b2b');
+        root.style.setProperty('--accent-soft', 'rgba(201, 123, 43, 0.14)');
+        root.style.setProperty('--anniversary-glow', 'rgba(214, 136, 42, 0.28)');
+      } else {
+        root.style.setProperty('--bg-top', '#0b141a');
+        root.style.setProperty('--bg-mid', '#102029');
+        root.style.setProperty('--bg-bottom', '#162b34');
+        root.style.setProperty('--accent', '#eab676');
+        root.style.setProperty('--accent-soft', 'rgba(234, 182, 118, 0.15)');
+        root.style.setProperty('--anniversary-glow', 'rgba(246, 194, 112, 0.34)');
+      }
+      root.style.setProperty('--vinyl-color', 'var(--accent)');
+    }
+
+    /**
+     * Переключает тему ('night' / 'morning'), сохраняет в localStorage и обновляет иконку.
+     */
+    function applyTheme(theme) {
+      try {
+        const normalized = theme === 'morning' ? 'morning' : 'night';
+        document.documentElement.setAttribute('data-theme', normalized);
+        localStorage.setItem(THEME_STORAGE_KEY, normalized);
+
+        const btn = document.getElementById('theme-toggle');
+        if (btn) {
+          if (normalized === 'night') {
+            btn.innerHTML = `<svg class="svg-icon h-5 w-5" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-6.3" />
+            </svg>`;
+          } else {
+            btn.innerHTML = `<svg class="svg-icon h-5 w-5" viewBox="0 0 24 24">
+              <path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8a8.5 8.5 0 1 0 11.4 11.4Z" />
+            </svg>`;
+          }
+        }
+
+        if (currentVinyl) {
+          applyVinylPalette(currentVinyl.palette);
+        } else {
+          resetForestPalette();
+        }
+      } catch (err) {
+        console.error('Ошибка применения темы:', err);
+      }
+    }
+
+    /**
+     * Генерирует мягкий звук ноты через Web Audio API.
+     */
+    function playSoftNoteChime() {
+      const soundCheckbox = document.getElementById('sound-toggle');
+      if (!soundCheckbox || !soundCheckbox.checked) return;
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const scale = [392.0, 440.0, 523.25, 587.33, 659.25, 783.99];
+        const freq = scale[Math.floor(Math.random() * scale.length)];
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.022, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.75);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.8);
+      } catch (_) {}
+    }
+
+    /**
+     * Создаёт летающую музыкальную ноту в слое #notes-layer.
+     */
+    function spawnFloatingNote() {
+      const layer = document.getElementById('notes-layer');
+      if (!layer) return;
+      const glyphs = ['♪', '♫', '♩', '♬'];
+      const el = document.createElement('span');
+      el.className = 'floating-note';
+      el.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+      el.style.left = `${12 + Math.random() * 76}%`;
+      el.style.fontSize = `${1.15 + Math.random() * 1.15}rem`;
+      el.style.setProperty('--drift', `${(Math.random() - 0.5) * 70}px`);
+      el.style.setProperty('--dur', `${3.8 + Math.random() * 2.2}s`);
+      layer.appendChild(el);
+      playSoftNoteChime();
+      setTimeout(() => el.remove(), 6200);
+    }
+
+    function startNoteStream() {
+      stopNoteStream();
+      spawnFloatingNote();
+      noteTimer = setInterval(() => {
+        if (isPlaying) spawnFloatingNote();
+      }, 920);
+    }
+
+    function stopNoteStream() {
+      if (noteTimer) {
+        clearInterval(noteTimer);
+        noteTimer = null;
+      }
+    }
+
+    function renderLyricLine(text) {
+      const lineEl = document.getElementById('active-lyric-line');
+      if (!lineEl) return;
+      lineEl.textContent = `«${text}»`;
+      lineEl.classList.remove('lyric-pop');
+      void lineEl.offsetWidth;
+      lineEl.classList.add('lyric-pop');
+    }
+
+    function syncDeckState() {
+      const disc = document.getElementById('platter-disc');
+      const arm = document.getElementById('tonearm');
+      const badge = document.getElementById('active-vinyl-badge');
+      const mood = document.getElementById('active-vinyl-mood');
+      const titleEl = document.getElementById('active-vinyl-title');
+      const artistEl = document.getElementById('active-vinyl-artist');
+      const labelText = document.getElementById('platter-label-text');
+      const noteSub = document.getElementById('active-lyric-note');
+      const spotifyLink = document.getElementById('active-spotify-link');
+
+      if (disc) disc.classList.toggle('is-spinning', isPlaying && Boolean(currentVinyl));
+      if (arm) arm.classList.toggle('is-playing', isPlaying && Boolean(currentVinyl));
+
+      if (!currentVinyl) {
+        if (badge) badge.textContent = 'Пластинка не выбрана';
+        if (mood) mood.textContent = 'Настрой лесной фон одним движением';
+        if (titleEl) titleEl.textContent = 'Выбери или перетащи пластинку';
+        if (artistEl) artistEl.textContent = 'Каждая пластинка задаёт свой оттенок вечера и свою строчку';
+        if (labelText) labelText.textContent = 'тишина';
+        if (spotifyLink) spotifyLink.classList.add('hidden');
+        updateSpotifyEmbedUi();
+        return;
+      }
+
+      const pal = PALETTES[currentVinyl.palette] || PALETTES.amber;
+      if (badge) badge.textContent = isPlaying ? 'Играет сейчас' : 'На паузе';
+      if (mood) mood.textContent = `Гамма: ${pal.name}`;
+      if (titleEl) titleEl.textContent = currentVinyl.title;
+      if (artistEl) artistEl.textContent = currentVinyl.artist || 'Лесная пластинка';
+      if (labelText) labelText.textContent = currentVinyl.title.slice(0, 14);
+      if (noteSub) {
+        noteSub.textContent = isPlaying
+          ? 'Нотки поднимаются вверх, а лес дышит новым оттенком.'
+          : 'Нажми «Пауза / Пуск», чтобы снова закрутить диск.';
+      }
+
+      if (spotifyLink) {
+        const safeHref = sanitizeUrl(currentVinyl.spotifyUrl);
+        if (safeHref) {
+          spotifyLink.href = safeHref;
+          spotifyLink.classList.remove('hidden');
+          spotifyLink.classList.add('inline-flex');
+        } else {
+          spotifyLink.classList.add('hidden');
+          spotifyLink.classList.remove('inline-flex');
+        }
+      }
+
+      updateSpotifyEmbedUi();
+
+      document.querySelectorAll('.vinyl-card').forEach((card) => {
+        card.classList.toggle('is-active', card.dataset.vinylId === currentVinyl.id);
+      });
+    }
+
+    function loadVinylOnTurntable(vinylId, autoplay = true) {
+      const found = allVinyls.find((v) => v.id === vinylId);
+      if (!found) return;
+      const switchedTrack = !currentVinyl || currentVinyl.id !== found.id;
+      currentVinyl = found;
+      lyricIndex = 0;
+      isPlaying = autoplay;
+      if (switchedTrack && embedVisible) {
+        const frame = document.getElementById('spotify-embed-frame');
+        const nextEmbed = toSpotifyEmbedUrl(found.spotifyUrl);
+        if (frame) frame.src = nextEmbed;
+      }
+      applyVinylPalette(found.palette);
+      renderLyricLine(found.lyrics[lyricIndex] || found.title);
+      syncDeckState();
+      if (isPlaying) {
+        startNoteStream();
+      } else {
+        stopNoteStream();
+      }
+    }
+
+    function loadCustomVinyls() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_VINYLS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveCustomVinyls(customs) {
+      try {
+        localStorage.setItem(CUSTOM_VINYLS_KEY, JSON.stringify(customs));
+      } catch (err) {
+        console.error('Ошибка сохранения пользовательских пластинок:', err);
+      }
+    }
+
+    function renderVinylGrid() {
+      const grid = document.getElementById('vinyl-grid');
+      const countBadge = document.getElementById('vinyl-count-badge');
+      const customs = loadCustomVinyls();
+      allVinyls = [...DEFAULT_VINYLS, ...customs];
+
+      if (countBadge) {
+        countBadge.textContent = `${allVinyls.length} пластинок`;
+      }
+      if (!grid) return;
+
+      grid.innerHTML = allVinyls
+        .map((vinyl) => {
+          const pal = PALETTES[vinyl.palette] || PALETTES.amber;
+          const firstLyric = (Array.isArray(vinyl.lyrics) && vinyl.lyrics[0]) || vinyl.title;
+          const isCustom = customs.some((c) => c.id === vinyl.id);
+          const safeSpotifyUrl = sanitizeUrl(vinyl.spotifyUrl);
+          return `
+            <article
+              class="vinyl-card flex flex-col justify-between"
+              data-vinyl-id="${escapeHtml(vinyl.id)}"
+              draggable="true"
+              style="--vinyl-accent: ${pal.accent};"
+            >
+              <div>
+                <div class="flex items-start gap-4">
+                  <div class="mini-vinyl">
+                    <div class="mini-vinyl-center"></div>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <span class="forest-badge">${escapeHtml(pal.name)}</span>
+                    <h3 class="mt-1.5 truncate text-lg font-bold">${escapeHtml(vinyl.title)}</h3>
+                    <p class="truncate text-xs" style="color: var(--text-muted);">${escapeHtml(vinyl.artist || 'Лесная пластинка')}</p>
+                  </div>
+                </div>
+
+                <p class="font-hand mt-4 text-2xl leading-snug" style="color: var(--accent);">
+                  «${escapeHtml(firstLyric)}»
+                </p>
+              </div>
+
+              <div class="mt-5 flex flex-wrap items-center justify-between gap-2 pt-2">
+                <div class="flex items-center gap-2">
+                  <button
+                    type="button"
+                    data-play-vinyl="${escapeHtml(vinyl.id)}"
+                    class="rounded-full px-4 py-1.5 text-xs font-semibold transition hover:scale-[1.03]"
+                    style="background: ${pal.accent}; color: var(--accent-ink);"
+                  >
+                    Поставить
+                  </button>
+                  ${
+                    safeSpotifyUrl
+                      ? `<a
+                          href="${escapeHtml(safeSpotifyUrl)}"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="glass-elevated rounded-full px-3 py-1.5 text-xs font-medium transition hover:opacity-90"
+                          style="color: var(--text-main);"
+                        >
+                          Spotify
+                        </a>`
+                      : ''
+                  }
+                </div>
+
+                ${
+                  isCustom
+                    ? `<button
+                        type="button"
+                        data-delete-vinyl="${escapeHtml(vinyl.id)}"
+                        class="text-xs opacity-70 transition hover:opacity-100"
+                        style="color: var(--text-muted);"
+                        title="Удалить пластинку"
+                      >
+                        Удалить
+                      </button>`
+                    : `<span class="text-[11px]" style="color: var(--text-muted);">перетащи на диск</span>`
+                }
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+
+      grid.querySelectorAll('[data-play-vinyl]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          loadVinylOnTurntable(btn.dataset.playVinyl, true);
+          document.getElementById('turntable-dropzone')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      });
+
+      grid.querySelectorAll('[data-delete-vinyl]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const targetId = btn.dataset.deleteVinyl;
+          const nextCustoms = loadCustomVinyls().filter((item) => item.id !== targetId);
+          saveCustomVinyls(nextCustoms);
+          if (currentVinyl && currentVinyl.id === targetId) {
+            currentVinyl = null;
+            isPlaying = false;
+            stopNoteStream();
+            resetForestPalette();
+            syncDeckState();
+          }
+          renderVinylGrid();
+        });
+      });
+
+      grid.querySelectorAll('.vinyl-card').forEach((card) => {
+        card.addEventListener('dragstart', (e) => {
+          const id = card.dataset.vinylId;
+          card.classList.add('is-dragging');
+          if (e.dataTransfer) {
+            e.dataTransfer.setData('text/plain', id);
+            e.dataTransfer.effectAllowed = 'move';
+          }
+          window.__draggedVinylId = id;
+        });
+
+        card.addEventListener('dragend', () => {
+          card.classList.remove('is-dragging');
+          window.__draggedVinylId = null;
+          document.getElementById('turntable-dropzone')?.classList.remove('is-drag-over');
+        });
+      });
+
+      initPointerDragOnCards();
+      syncDeckState();
+    }
+
+    /**
+     * Подключает перетаскивание пластинок мышью и касанием с плавающим диском.
+     */
+    function initPointerDragOnCards() {
+      const ghost = document.getElementById('drag-ghost-disc');
+      const ghostCenter = document.getElementById('drag-ghost-center');
+      const dropzone = document.getElementById('turntable-dropzone');
+      if (!ghost || !dropzone) return;
+
+      document.querySelectorAll('.vinyl-card').forEach((card) => {
+        let pendingId = null;
+        let startX = 0;
+        let startY = 0;
+        let activeDrag = false;
+        let pointerId = null;
+
+        const isOverZone = (clientX, clientY) => {
+          const rect = dropzone.getBoundingClientRect();
+          const pad = 28;
+          return (
+            clientX >= rect.left - pad &&
+            clientX <= rect.right + pad &&
+            clientY >= rect.top - pad &&
+            clientY <= rect.bottom + pad
+          );
+        };
+
+        const moveGhost = (clientX, clientY) => {
+          ghost.style.transform = `translate3d(${Math.round(clientX - 46)}px, ${Math.round(clientY - 46)}px, 0)`;
+          dropzone.classList.toggle('is-drag-over', isOverZone(clientX, clientY));
+        };
+
+        card.addEventListener('pointerdown', (e) => {
+          if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+          if (e.target.closest('button, a')) return;
+          pendingId = card.dataset.vinylId;
+          pointerId = e.pointerId;
+          startX = e.clientX;
+          startY = e.clientY;
+          activeDrag = false;
+        });
+
+        card.addEventListener('pointermove', (e) => {
+          if (!pendingId || e.pointerId !== pointerId) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          if (!activeDrag && Math.hypot(dx, dy) > 8) {
+            activeDrag = true;
+            const vinyl = allVinyls.find((v) => v.id === pendingId);
+            const pal = vinyl ? PALETTES[vinyl.palette] || PALETTES.amber : PALETTES.amber;
+            if (ghostCenter) {
+              ghostCenter.style.background = pal.accent;
+              ghostCenter.textContent = '♪';
+            }
+            card.classList.add('is-dragging');
+            ghost.classList.add('is-visible');
+            document.body.style.userSelect = 'none';
+            if (e.pointerType === 'touch') {
+              dropzone.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+          }
+          if (activeDrag) {
+            e.preventDefault();
+            moveGhost(e.clientX, e.clientY);
+          }
+        });
+
+        const finishPointerDrag = (e) => {
+          if (!pendingId || e.pointerId !== pointerId) return;
+          const droppedId = pendingId;
+          const wasDragging = activeDrag;
+          const overTurntable = isOverZone(e.clientX, e.clientY);
+
+          pendingId = null;
+          pointerId = null;
+          activeDrag = false;
+          card.classList.remove('is-dragging');
+          ghost.classList.remove('is-visible');
+          ghost.style.transform = 'translate3d(-999px, -999px, 0)';
+          dropzone.classList.remove('is-drag-over');
+          document.body.style.userSelect = '';
+
+          if (wasDragging && overTurntable && droppedId) {
+            loadVinylOnTurntable(droppedId, true);
+          }
+        };
+
+        card.addEventListener('pointerup', finishPointerDrag);
+        card.addEventListener('pointercancel', finishPointerDrag);
+      });
+    }
+
+    function initDropzone() {
+      const zone = document.getElementById('turntable-dropzone');
+      if (!zone) return;
+
+      zone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+        zone.classList.add('is-drag-over');
+      });
+
+      zone.addEventListener('dragleave', () => {
+        zone.classList.remove('is-drag-over');
+      });
+
+      zone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        zone.classList.remove('is-drag-over');
+        const id = (e.dataTransfer && e.dataTransfer.getData('text/plain')) || window.__draggedVinylId;
+        if (id) {
+          loadVinylOnTurntable(id, true);
+        }
+      });
+    }
+
+    function initPalettePicker() {
+      const container = document.getElementById('palette-picker');
+      if (!container) return;
+
+      container.innerHTML = Object.entries(PALETTES)
+        .map(([key, pal]) => {
+          const active = key === selectedCreatePalette ? 'is-selected' : '';
+          return `<button
+            type="button"
+            class="color-dot-btn ${active}"
+            data-select-palette="${escapeHtml(key)}"
+            style="background: ${pal.accent};"
+            title="${escapeHtml(pal.name)}"
+            aria-label="${escapeHtml(pal.name)}"
+          ></button>`;
+        })
+        .join('');
+
+      container.querySelectorAll('[data-select-palette]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedCreatePalette = btn.dataset.selectPalette;
+          container.querySelectorAll('[data-select-palette]').forEach((b) => {
+            b.classList.toggle('is-selected', b.dataset.selectPalette === selectedCreatePalette);
+          });
+        });
+      });
+    }
+
+    function initCreateForm() {
+      const form = document.getElementById('add-vinyl-form');
+      if (!form) return;
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const titleInput = document.getElementById('vinyl-title-input');
+        const artistInput = document.getElementById('vinyl-artist-input');
+        const lyricInput = document.getElementById('vinyl-lyric-input');
+        const spotifyInput = document.getElementById('vinyl-spotify-input');
+
+        const title = titleInput?.value.trim() || '';
+        const artist = artistInput?.value.trim() || 'Своя пластинка';
+        const lyric = lyricInput?.value.trim() || '';
+        const spotifyUrl = sanitizeUrl(spotifyInput?.value || '');
+        if (!title || !lyric) return;
+
+        const newVinyl = {
+          id: `custom-${Date.now()}`,
+          title,
+          artist,
+          palette: selectedCreatePalette,
+          spotifyUrl,
+          lyrics: [
+            lyric,
+            `Звучит «${title}» в нашем зимнем лесу`,
+            'Тёплая строчка, сохранённая специально для нас',
+          ],
+        };
+
+        const customs = loadCustomVinyls();
+        customs.push(newVinyl);
+        saveCustomVinyls(customs);
+        renderVinylGrid();
+        loadVinylOnTurntable(newVinyl.id, true);
+        form.reset();
+        selectedCreatePalette = 'amber';
+        initPalettePicker();
+      });
+    }
+
+    function initSnowCanvas() {
+      const canvas = document.getElementById('snow-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      let w = (canvas.width = window.innerWidth);
+      let h = (canvas.height = window.innerHeight);
+
+      const count = Math.min(70, Math.max(30, Math.floor((w * h) / 28000)));
+      const flakes = Array.from({ length: count }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 1.2 + Math.random() * 2.3,
+        vy: 0.45 + Math.random() * 0.8,
+        vx: -0.25 + Math.random() * 0.5,
+        drift: Math.random() * Math.PI * 2,
+      }));
+
+      window.addEventListener('resize', () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }, { passive: true });
+
+      function tick() {
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--snow-color').trim() || 'rgba(255,255,255,0.75)';
+        for (const f of flakes) {
+          f.drift += 0.012;
+          f.x += f.vx + Math.sin(f.drift) * 0.25;
+          f.y += f.vy;
+          if (f.y > h + 8) { f.y = -8; f.x = Math.random() * w; }
+          if (f.x > w + 8) f.x = -8;
+          if (f.x < -8) f.x = w + 8;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function initChromeAndDeckControls() {
+      let savedTheme = 'night';
+      try {
+        savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'night';
+      } catch (_) {
+        savedTheme = 'night';
+      }
+      applyTheme(savedTheme);
+
+      document.getElementById('theme-toggle')?.addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme') || 'night';
+        applyTheme(cur === 'night' ? 'morning' : 'night');
+      });
+
+      const mobileBtn = document.getElementById('mobile-menu-btn');
+      const mobileDrawer = document.getElementById('mobile-nav-drawer');
+      mobileBtn?.addEventListener('click', () => {
+        const expanded = mobileBtn.getAttribute('aria-expanded') === 'true';
+        mobileBtn.setAttribute('aria-expanded', String(!expanded));
+        mobileDrawer?.classList.toggle('hidden');
+      });
+
+      document.getElementById('btn-toggle-play')?.addEventListener('click', () => {
+        if (!currentVinyl && allVinyls.length > 0) {
+          loadVinylOnTurntable(allVinyls[0].id, true);
+          return;
+        }
+        isPlaying = !isPlaying;
+        syncDeckState();
+        if (isPlaying) {
+          startNoteStream();
+        } else {
+          stopNoteStream();
+        }
+      });
+
+      document.getElementById('btn-reset-palette')?.addEventListener('click', () => {
+        currentVinyl = null;
+        isPlaying = false;
+        stopNoteStream();
+        resetForestPalette();
+        renderLyricLine('Когда за окном падает снег, у каждой ночи появляется свой голос');
+        syncDeckState();
+      });
+
+      document.getElementById('btn-next-lyric')?.addEventListener('click', () => {
+        if (!currentVinyl || !Array.isArray(currentVinyl.lyrics) || currentVinyl.lyrics.length === 0) return;
+        lyricIndex = (lyricIndex + 1) % currentVinyl.lyrics.length;
+        renderLyricLine(currentVinyl.lyrics[lyricIndex]);
+        spawnFloatingNote();
+      });
+
+      document.getElementById('btn-toggle-embed')?.addEventListener('click', () => {
+        embedVisible = !embedVisible;
+        updateSpotifyEmbedUi();
+      });
+
+      initSnowCanvas();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initChromeAndDeckControls();
+      initDropzone();
+      initPalettePicker();
+      initCreateForm();
+      renderVinylGrid();
+    });
+  </script>
+</body>
+</html>
